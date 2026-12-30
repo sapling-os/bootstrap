@@ -1,0 +1,28 @@
+shell.c eval.c y.tab.c general.c make_cmd.c print_cmd.c dispose_cmd.c
+execute_cmd.c variables.c copy_cmd.c error.c expr.c flags.c jobs.c subst.c
+hashcmd.c hashlib.c mailcheck.c trap.c input.c unwind_prot.c pathexp.c sig.c
+test.c alias.c array.c arrayfunc.c braces.c bracecomp.c bashhist.c bashline.c
+list.c stringlib.c locale.c findcmd.c redir.c pcomplete.c pcomplib.c syntax.c
+xmalloc.c builtins/builtins.c builtins/alias.c builtins/bind.c
+builtins/break.c builtins/builtin.c builtins/cd.c builtins/colon.c
+builtins/command.c builtins/common.c builtins/declare.c builtins/echo.c
+builtins/enable.c builtins/eval.c builtins/evalfile.c builtins/evalstring.c
+builtins/exec.c builtins/exit.c builtins/fc.c builtins/fg_bg.c builtins/hash.c
+builtins/help.c builtins/history.c builtins/jobs.c builtins/kill.c
+builtins/let.c builtins/pushd.c builtins/read.c builtins/return.c
+builtins/set.c builtins/setattr.c builtins/shift.c builtins/source.c
+builtins/suspend.c builtins/test.c builtins/times.c builtins/trap.c
+builtins/type.c builtins/ulimit.c builtins/umask.c builtins/wait.c
+builtins/getopts.c builtins/shopt.c builtins/printf.c builtins/getopt.c
+builtins/bashgetopt.c lib/sh/clktck.c lib/sh/clock.c lib/sh/getenv.c
+lib/sh/oslib.c lib/sh/setlinebuf.c lib/sh/itos.c lib/sh/zread.c
+lib/sh/zwrite.c lib/sh/shtty.c lib/sh/netconn.c lib/sh/netopen.c
+lib/sh/timeval.c lib/sh/makepath.c lib/sh/pathcanon.c lib/sh/pathphys.c
+lib/sh/tmpfile.c lib/sh/stringlist.c lib/sh/stringvec.c lib/sh/spell.c
+lib/sh/shquote.c lib/sh/strtrans.c lib/sh/strindex.c lib/sh/snprintf.c
+lib/sh/mailstat.c lib/sh/fmtulong.c lib/sh/fmtullong.c lib/sh/fmtumax.c
+lib/sh/xstrchr.c lib/sh/zcatfd.c lib/readline/history.c
+lib/readline/histexpand.c lib/readline/histfile.c lib/readline/histsearch.c
+lib/readline/savestring.c lib/readline/mbutil.c lib/glob/glob.c
+lib/glob/strmatch.c lib/glob/smatch.c lib/glob/xmbsrtowcs.c lib/tilde/tilde.c
+version.c

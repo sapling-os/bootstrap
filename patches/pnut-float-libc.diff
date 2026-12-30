@@ -1,0 +1,296 @@
+--- a/portable_libc/src/math.c
++++ b/portable_libc/src/math.c
+@@ -3,7 +3,12 @@
+ #ifdef ADD_LIBC_STUB
+ 
+ double ldexp(double x, int exp) {
+-  pnut_abort("ldexp not implemented");
++  if (exp > 0) {
++    while (exp--) x *= 2.0;
++  } else {
++    while (exp++) x *= 0.5;
++  }
++  return x;
+ }
+ 
+ #endif
+--- a/portable_libc/src/stdlib.c
++++ b/portable_libc/src/stdlib.c
+@@ -77,10 +77,12 @@
+ double assemble_double(int high, int low) {
+   long long res = high;
+   res <<= 32;
+-  res |= low;
++  res |= low & 0xFFFFFFFFLL; // don't sign extend low over high
+   return *((double *)&res);
+ }
+ 
++#ifndef ADD_LIBC_STUB
++
+ // Minimal strtod supporting only the float literals appearing in the TCC and
+ // mes libc sources compiled during the bootstrap. The IEEE bit patterns are
+ // assembled with integer operations and reinterpreted as a double, to work
+@@ -95,9 +97,24 @@
+   } else if (strcmp(str, "1.0") == 0) {
+     if (endptr) *endptr = (char *) str + 3;
+     return assemble_double(0x3FF00000, 0x00000000);
++  } else if (strcmp(str, "2.0") == 0) {
++    if (endptr) *endptr = (char *) str + 3;
++    return assemble_double(0x40000000, 0x00000000);
++  } else if (strcmp(str, "0.5") == 0) {
++    if (endptr) *endptr = (char *) str + 3;
++    return assemble_double(0x3FE00000, 0x00000000);
+   } else if (strcmp(str, "4294967296.0") == 0) {
+     if (endptr) *endptr = (char *) str + 12;
+     return assemble_double(0x41F00000, 0x00000000);
++  } else if (strcmp(str, "18446744073709551616.0") == 0) {
++    if (endptr) *endptr = (char *) str + 22;
++    return assemble_double(0x43F00000, 0x00000000);
++  } else if (strcmp(str, "4195835.0") == 0) {
++    if (endptr) *endptr = (char *) str + 9;
++    return assemble_double(0x4150017E, 0xC0000000);
++  } else if (strcmp(str, "3145727.0") == 0) {
++    if (endptr) *endptr = (char *) str + 9;
++    return assemble_double(0x4147FFFF, 0x80000000);
+   } else {
+     printf("strtod: Unknown string: %s\n", str);
+     pnut_abort("strtod: Unknown string: ");
+@@ -113,6 +130,238 @@
+   return (long double) strtod(str, endptr);
+ }
+ 
++#else
++
++double ldexp(double x, int exp);
++
++static int tcc_is_digit(int c) {
++  return c >= '0' && c <= '9';
++}
++
++static int tcc_is_hex_digit(int c) {
++  return (c >= '0' && c <= '9') ||
++         (c >= 'a' && c <= 'f') ||
++         (c >= 'A' && c <= 'F');
++}
++
++static int tcc_hex_val(int c) {
++  if (c >= '0' && c <= '9') return c - '0';
++  if (c >= 'a' && c <= 'f') return c - 'a' + 10;
++  return c - 'A' + 10;
++}
++
++static long double tcc_one_ld(void) {
++  return (long double) assemble_double(0x3ff00000, 0);
++}
++
++static long double tcc_pow10(int exp) {
++  long double r = tcc_one_ld();
++  long double b = (long double) assemble_double(0x40240000, 0);
++  int neg = 0;
++  if (exp < 0) {
++    neg = 1;
++    exp = -exp;
++  }
++  while (exp) {
++    if (exp & 1) r = r * b;
++    exp >>= 1;
++    if (exp) b = b * b;
++  }
++  if (neg) r = tcc_one_ld() / r;
++  return r;
++}
++
++static long double tcc_pow2(int exp) {
++  long double r = tcc_one_ld();
++  long double b = (long double) assemble_double(0x40000000, 0);
++  int neg = 0;
++  if (exp < 0) {
++    neg = 1;
++    exp = -exp;
++  }
++  while (exp) {
++    if (exp & 1) r = r * b;
++    exp >>= 1;
++    if (exp) b = b * b;
++  }
++  if (neg) r = tcc_one_ld() / r;
++  return r;
++}
++
++double strtod(const char *str, char **endptr) {
++  const char *p = str;
++  const char *q;
++  int sign = 0;
++  int any = 0;
++  int nd = 0;
++  int started = 0;
++  int exp10 = 0;
++  int exp2 = 0;
++  unsigned long long mant = 0;
++  double val;
++
++  while (*p == ' ' || *p == '\t' || *p == '\n' ||
++         *p == '\r' || *p == '\f' || *p == '\v')
++    p++;
++  if (*p == '+' || *p == '-') {
++    if (*p == '-') sign = 1;
++    p++;
++  }
++
++  if (p[0] == '0' && (p[1] == 'x' || p[1] == 'X')) {
++    int hexdigits = 0;
++    p += 2;
++    while (tcc_is_hex_digit(*p)) {
++      any = 1;
++      if (hexdigits < 15) {
++        mant = mant * 16 + tcc_hex_val(*p);
++        hexdigits++;
++      } else {
++        exp2 += 4;
++      }
++      p++;
++    }
++    if (*p == '.') {
++      p++;
++      while (tcc_is_hex_digit(*p)) {
++        any = 1;
++        if (hexdigits < 15) {
++          mant = mant * 16 + tcc_hex_val(*p);
++          hexdigits++;
++          exp2 -= 4;
++        }
++        p++;
++      }
++    }
++    if (!any) {
++      if (endptr) *endptr = (char *) str;
++      return assemble_double(0, 0);
++    }
++    if (*p == 'p' || *p == 'P') {
++      int es = 1;
++      int ev = 0;
++      q = p + 1;
++      if (*q == '+' || *q == '-') {
++        if (*q == '-') es = -1;
++        q++;
++      }
++      if (tcc_is_digit(*q)) {
++        while (tcc_is_digit(*q)) {
++          if (ev < 100000) ev = ev * 10 + (*q - '0');
++          q++;
++        }
++        exp2 += es * ev;
++        p = q;
++      }
++    }
++    {
++      long double lv;
++      if (exp2 > 16400) {
++        if (endptr) *endptr = (char *) p;
++        return sign ? assemble_double(0xfff00000, 0) : assemble_double(0x7ff00000, 0);
++      }
++      if (exp2 < -16450) {
++        if (endptr) *endptr = (char *) p;
++        return sign ? assemble_double(0x80000000, 0) : assemble_double(0, 0);
++      }
++      lv = (long double) mant;
++      if (exp2 > 0)
++        lv = lv * tcc_pow2(exp2);
++      else if (exp2 < 0)
++        lv = lv / tcc_pow2(-exp2);
++      if (sign) lv = -lv;
++      val = (double) lv;
++    }
++    if (endptr) *endptr = (char *) p;
++    return val;
++  }
++
++  while (tcc_is_digit(*p)) {
++    int d = *p - '0';
++    any = 1;
++    if (!started && d == 0) {
++      /* skip leading integer zeros */
++    } else if (nd < 18) {
++      mant = mant * 10 + d;
++      nd++;
++      started = 1;
++    } else {
++      exp10++;
++    }
++    p++;
++  }
++  if (*p == '.') {
++    p++;
++    while (tcc_is_digit(*p)) {
++      int d = *p - '0';
++      any = 1;
++      if (!started && d == 0) {
++        exp10--;
++      } else if (nd < 18) {
++        mant = mant * 10 + d;
++        nd++;
++        started = 1;
++        exp10--;
++      }
++      p++;
++    }
++  }
++  if (!any) {
++    if (endptr) *endptr = (char *) str;
++    return assemble_double(0, 0);
++  }
++  if (*p == 'e' || *p == 'E') {
++    int es = 1;
++    int ev = 0;
++    q = p + 1;
++    if (*q == '+' || *q == '-') {
++      if (*q == '-') es = -1;
++      q++;
++    }
++    if (tcc_is_digit(*q)) {
++      while (tcc_is_digit(*q)) {
++        if (ev < 100000) ev = ev * 10 + (*q - '0');
++        q++;
++      }
++      exp10 += es * ev;
++      p = q;
++    }
++  }
++  if (mant == 0) {
++    if (endptr) *endptr = (char *) p;
++    return assemble_double(0, 0);
++  }
++  if (exp10 > 400) {
++    if (endptr) *endptr = (char *) p;
++    return sign ? assemble_double(0xfff00000, 0) : assemble_double(0x7ff00000, 0);
++  }
++  if (exp10 < -400) {
++    if (endptr) *endptr = (char *) p;
++    return sign ? assemble_double(0x80000000, 0) : assemble_double(0, 0);
++  }
++  {
++    long double lv = (long double) mant;
++    if (exp10 > 0)
++      lv = lv * tcc_pow10(exp10);
++    else if (exp10 < 0)
++      lv = lv / tcc_pow10(-exp10);
++    if (sign) lv = -lv;
++    val = (double) lv;
++  }
++  if (endptr) *endptr = (char *) p;
++  return val;
++}
++
++float strtof(const char *str, char **endptr) {
++  return (float) strtod(str, endptr);
++}
++
++long double strtold(const char *str, char **endptr) {
++  return (long double) strtod(str, endptr);
++}
++
++#endif
++
+ unsigned long long strtoull(const char *str, char **endptr, int base) {
+   unsigned long long n = 0;
+   int d;

@@ -1,0 +1,2 @@
+src/grep.c src/dfa.c src/kwset.c src/obstack.c src/regex.c src/savedir.c
+src/getopt.c src/getopt1.c src/search.c src/grepmat.c

@@ -1,0 +1,6 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# no udev, rerun after plugging stuff in
+cat /sys/bus/pci/devices/*/modalias /sys/bus/usb/devices/*/modalias 2>/dev/null |
+    sort -u | xargs modprobe -abq 2>/dev/null
+exit 0

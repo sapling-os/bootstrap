@@ -1,0 +1,2 @@
+#!/bin/init
+/mnt/esp/root/bin/stage1-init

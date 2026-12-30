@@ -1,0 +1,27 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# --tcg if you have no kvm
+set -Eeuo pipefail
+. "$(dirname "${BASH_SOURCE[0]}")/common.sh"
+. host/uefi_shell.sh
+
+ACCEL=(-accel kvm -cpu host -m 8G -s)
+[[ "${1:-}" != --tcg ]] || ACCEL=(-accel tcg -cpu max -m 4G)
+
+CODE="$(find_ovmf CODE)"
+VARS="$(find_ovmf VARS)"
+format() { [[ "$1" == *.qcow2 ]] && echo qcow2 || echo raw; }
+
+[[ -f build/esp.img ]] || bash host/setup_fs.sh
+cp --no-preserve=mode "$VARS" build/ovmf_vars
+trap 'rm -f build/ovmf_vars; remove_shell_tmp' EXIT
+if mtype -i build/esp.img@@1048576 ::/startup.nsh >/dev/null 2>&1 &&
+	! mdir -i build/esp.img@@1048576 ::/EFI/BOOT/BOOTX64.EFI >/dev/null 2>&1; then
+	resolve_uefi_shell
+	add_boot_shell build/esp.img
+fi
+qemu-system-x86_64 -M pc "${ACCEL[@]}" -net none -serial stdio \
+	-drive "if=pflash,format=$(format "$CODE"),readonly=on,file=$CODE" \
+	-drive "if=pflash,format=$(format "$VARS"),file=build/ovmf_vars" \
+	-drive file=build/esp.img,format=raw,if=ide \
+	-debugcon file:build/ovmf.log -global isa-debugcon.iobase=0x402

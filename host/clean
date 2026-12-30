@@ -1,0 +1,11 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# wipe build/, -a also wipes downloads
+set -Eeuo pipefail
+. "$(dirname "${BASH_SOURCE[0]}")/common.sh"
+
+case "${1:-}" in
+"") [[ ! -d build ]] || find build -mindepth 1 -maxdepth 1 ! -name cache ! -name blobs -exec rm -rf {} + ;;
+-a|--all) rm -rf build ;;
+*) echo "usage: $0 [-a|--all]" >&2; exit 2 ;;
+esac

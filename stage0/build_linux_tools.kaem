@@ -1,0 +1,107 @@
+cd /
+
+TOOLS=/root/bin
+L=/M2libc
+BASE=0x08048000
+
+# i386 file tools for Stage 1. The quoted includes only work from /.
+${TOOLS}/cp /mescc-tools-extra/untar.c /untar.c
+${TOOLS}/M2-Planet --architecture x86 --expand-includes -I ${L} /untar.c -o /untar.M1
+${TOOLS}/M1 --architecture x86 --little-endian -f ${L}/x86/x86_defs.M1 -f ${L}/x86/libc-full.M1 -f /untar.M1 -o /untar.hex2
+${TOOLS}/hex2 --architecture x86 --little-endian --base-address ${BASE} -f ${L}/x86/ELF-x86.hex2 -f /untar.hex2 -o ${TOOLS}/untar-i386
+${TOOLS}/rm /untar.c /untar.M1 /untar.hex2
+
+${TOOLS}/cp /mescc-tools-extra/unxz.c /unxz.c
+${TOOLS}/M2-Planet --architecture x86 --expand-includes -I ${L} /unxz.c -o /unxz.M1
+${TOOLS}/M1 --architecture x86 --little-endian -f ${L}/x86/x86_defs.M1 -f ${L}/x86/libc-full.M1 -f /unxz.M1 -o /unxz.hex2
+${TOOLS}/hex2 --architecture x86 --little-endian --base-address ${BASE} -f ${L}/x86/ELF-x86.hex2 -f /unxz.hex2 -o ${TOOLS}/unxz-i386
+${TOOLS}/rm /unxz.c /unxz.M1 /unxz.hex2
+
+${TOOLS}/cp /mescc-tools-extra/ungz.c /ungz.c
+${TOOLS}/M2-Planet --architecture x86 --expand-includes -I ${L} /ungz.c -o /ungz.M1
+${TOOLS}/M1 --architecture x86 --little-endian -f ${L}/x86/x86_defs.M1 -f ${L}/x86/libc-full.M1 -f /ungz.M1 -o /ungz.hex2
+${TOOLS}/hex2 --architecture x86 --little-endian --base-address ${BASE} -f ${L}/x86/ELF-x86.hex2 -f /ungz.hex2 -o ${TOOLS}/ungz-i386
+${TOOLS}/rm /ungz.c /ungz.M1 /ungz.hex2
+
+${TOOLS}/cp /mescc-tools-extra/unbz2.c /unbz2.c
+${TOOLS}/M2-Planet --architecture x86 --expand-includes -I ${L} /unbz2.c -o /unbz2.M1
+${TOOLS}/M1 --architecture x86 --little-endian -f ${L}/x86/x86_defs.M1 -f ${L}/x86/libc-full.M1 -f /unbz2.M1 -o /unbz2.hex2
+${TOOLS}/hex2 --architecture x86 --little-endian --base-address ${BASE} -f ${L}/x86/ELF-x86.hex2 -f /unbz2.hex2 -o ${TOOLS}/unbz2-i386
+${TOOLS}/rm /unbz2.c /unbz2.M1 /unbz2.hex2
+
+${TOOLS}/cp /mescc-tools-extra/sha256sum.c /sha256sum.c
+${TOOLS}/M2-Planet --architecture x86 --expand-includes -I ${L} /sha256sum.c -o /sha256sum.M1
+${TOOLS}/M1 --architecture x86 --little-endian -f ${L}/x86/x86_defs.M1 -f ${L}/x86/libc-full.M1 -f /sha256sum.M1 -o /sha256sum.hex2
+${TOOLS}/hex2 --architecture x86 --little-endian --base-address ${BASE} -f ${L}/x86/ELF-x86.hex2 -f /sha256sum.hex2 -o ${TOOLS}/sha256sum-i386
+${TOOLS}/rm /sha256sum.c /sha256sum.M1 /sha256sum.hex2
+
+${TOOLS}/cp /mescc-tools-extra/cp.c /cp.c
+${TOOLS}/M2-Planet --architecture x86 --expand-includes -I ${L} /cp.c -o /cp.M1
+${TOOLS}/M1 --architecture x86 --little-endian -f ${L}/x86/x86_defs.M1 -f ${L}/x86/libc-full.M1 -f /cp.M1 -o /cp.hex2
+${TOOLS}/hex2 --architecture x86 --little-endian --base-address ${BASE} -f ${L}/x86/ELF-x86.hex2 -f /cp.hex2 -o ${TOOLS}/cp-i386
+${TOOLS}/rm /cp.c /cp.M1 /cp.hex2
+
+${TOOLS}/cp /mescc-tools-extra/chmod.c /chmod.c
+${TOOLS}/M2-Planet --architecture x86 --expand-includes -I ${L} /chmod.c -o /chmod.M1
+${TOOLS}/M1 --architecture x86 --little-endian -f ${L}/x86/x86_defs.M1 -f ${L}/x86/libc-full.M1 -f /chmod.M1 -o /chmod.hex2
+${TOOLS}/hex2 --architecture x86 --little-endian --base-address ${BASE} -f ${L}/x86/ELF-x86.hex2 -f /chmod.hex2 -o ${TOOLS}/chmod-i386
+${TOOLS}/rm /chmod.c /chmod.M1 /chmod.hex2
+
+${TOOLS}/cp /mescc-tools-extra/rm.c /rm.c
+${TOOLS}/M2-Planet --architecture x86 --expand-includes -I ${L} /rm.c -o /rm.M1
+${TOOLS}/M1 --architecture x86 --little-endian -f ${L}/x86/x86_defs.M1 -f ${L}/x86/libc-full.M1 -f /rm.M1 -o /rm.hex2
+${TOOLS}/hex2 --architecture x86 --little-endian --base-address ${BASE} -f ${L}/x86/ELF-x86.hex2 -f /rm.hex2 -o ${TOOLS}/rm-i386
+${TOOLS}/rm /rm.c /rm.M1 /rm.hex2
+
+${TOOLS}/cp /mescc-tools-extra/mkdir.c /mkdir.c
+${TOOLS}/M2-Planet --architecture x86 --expand-includes -I ${L} /mkdir.c -o /mkdir.M1
+${TOOLS}/M1 --architecture x86 --little-endian -f ${L}/x86/x86_defs.M1 -f ${L}/x86/libc-full.M1 -f /mkdir.M1 -o /mkdir.hex2
+${TOOLS}/hex2 --architecture x86 --little-endian --base-address ${BASE} -f ${L}/x86/ELF-x86.hex2 -f /mkdir.hex2 -o ${TOOLS}/mkdir-i386
+${TOOLS}/rm /mkdir.c /mkdir.M1 /mkdir.hex2
+
+${TOOLS}/cp /mescc-tools-extra/replace.c /replace.c
+${TOOLS}/M2-Planet --architecture x86 --expand-includes -I ${L} /replace.c -o /replace.M1
+${TOOLS}/M1 --architecture x86 --little-endian -f ${L}/x86/x86_defs.M1 -f ${L}/x86/libc-full.M1 -f /replace.M1 -o /replace.hex2
+${TOOLS}/hex2 --architecture x86 --little-endian --base-address ${BASE} -f ${L}/x86/ELF-x86.hex2 -f /replace.hex2 -o ${TOOLS}/replace-i386
+${TOOLS}/rm /replace.c /replace.M1 /replace.hex2
+
+${TOOLS}/cp /mescc-tools-extra/catm.c /catm.c
+${TOOLS}/M2-Planet --architecture x86 --expand-includes -I ${L} /catm.c -o /catm.M1
+${TOOLS}/M1 --architecture x86 --little-endian -f ${L}/x86/x86_defs.M1 -f ${L}/x86/libc-full.M1 -f /catm.M1 -o /catm.hex2
+${TOOLS}/hex2 --architecture x86 --little-endian --base-address ${BASE} -f ${L}/x86/ELF-x86.hex2 -f /catm.hex2 -o ${TOOLS}/catm-i386
+${TOOLS}/rm /catm.c /catm.M1 /catm.hex2
+
+# i386 kaem
+${TOOLS}/M2-Planet --architecture x86 -I ${L} \
+    -f ${L}/sys/types.h \
+    -f ${L}/stddef.h \
+    -f ${L}/stdarg.h \
+    -f ${L}/stdio.h \
+    -f ${L}/ctype.c \
+    -f ${L}/x86/linux/unistd.c \
+    -f ${L}/x86/linux/fcntl.c \
+    -f ${L}/fcntl.c \
+    -f ${L}/stdlib.c \
+    -f ${L}/string.c \
+    -f ${L}/x86/linux/sys/stat.c \
+    -f ${L}/sys/utsname.h \
+    -f ${L}/stdio.c \
+    -f ${L}/bootstrappable.c \
+    -f /mescc-tools/Kaem/kaem.h \
+    -f /mescc-tools/Kaem/kaem_globals.c \
+    -f /mescc-tools/Kaem/variable.c \
+    -f /mescc-tools/Kaem/kaem.c \
+    -o /kaem.M1
+
+${TOOLS}/M1 --architecture x86 --little-endian \
+    -f ${L}/x86/x86_defs.M1 \
+    -f ${L}/x86/libc-full.M1 \
+    -f /kaem.M1 \
+    -o /kaem.hex2
+
+${TOOLS}/hex2 --architecture x86 --little-endian --base-address ${BASE} \
+    -f ${L}/x86/ELF-x86.hex2 \
+    -f /kaem.hex2 \
+    -o ${TOOLS}/kaem-i386
+
+${TOOLS}/rm /kaem.M1 /kaem.hex2

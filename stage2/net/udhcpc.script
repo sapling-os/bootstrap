@@ -1,0 +1,11 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+case $1 in
+deconfig) ip addr flush dev $interface ;;
+bound | renew)
+    ip addr replace $ip/${mask:-24} dev $interface
+    for r in $router; do
+        ip route replace default via $r dev $interface && break
+    done
+    for d in $dns; do echo "nameserver $d"; done >/etc/resolv.conf ;;
+esac

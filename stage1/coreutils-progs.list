@@ -1,0 +1,6 @@
+chmod dd dircolors du link ln mkdir mkfifo mknod readlink rmdir shred stat
+sync touch unlink cat cksum comm csplit cut expand fmt fold head join nl od
+paste pr ptx sort split sum tac tail tr tsort unexpand uniq wc basename date
+dirname echo env expr factor false hostname id kill logname pathchk printenv
+printf pwd seq sleep test true tty whoami yes uname chroot hostid nice pinky
+users who uptime stty df

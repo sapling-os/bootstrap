@@ -1,0 +1,32 @@
+# stage1.list comes from prepare_sources.sh
+log Building musl 1.1.24
+mkdir /mnt/root/bootstrap/build /mnt/root/bootstrap/build/musl
+cd /mnt/esp/sources/musl-1.1.24
+each /mnt/esp/sources/musl-1.1.24/stage1.list /mnt/esp/root/bin/tcc-i386 -nostdinc -D_XOPEN_SOURCE=700 -DSYSCALL_NO_TLS -I./arch/i386 -I./arch/generic -Iobj/src/internal -I./src/include -I./src/internal -Iobj/include -I./include -c @1 -o /mnt/root/bootstrap/build/musl/@2
+runlog /mnt/esp/root/bin/tcc-i386 -nostdinc -D_XOPEN_SOURCE=700 -DSYSCALL_NO_TLS -DCRT -I./arch/i386 -I./arch/generic -Iobj/src/internal -I./src/include -I./src/internal -Iobj/include -I./include -c crt/crt1.c -o /mnt/root/bootstrap/lib/crt1.o
+runlog /mnt/esp/root/bin/tcc-i386 -c crt/i386/crti.s -o /mnt/root/bootstrap/lib/crti.o
+runlog /mnt/esp/root/bin/tcc-i386 -c crt/i386/crtn.s -o /mnt/root/bootstrap/lib/crtn.o
+runlog /mnt/esp/root/bin/tcc-i386 -c /mnt/esp/sources/tinycc/lib/alloca86.S -o /mnt/root/bootstrap/lib/alloca.o
+cd /mnt/root/bootstrap/build/musl
+runlog /mnt/esp/root/bin/tcc-i386 -ar rc /mnt/root/bootstrap/lib/libc.a @/mnt/root/bootstrap/build/objects
+cd /mnt/esp/sources/musl-1.1.24
+
+# headers, stub libs
+mkdir /mnt/root/bootstrap/include /mnt/root/bootstrap/include/arpa /mnt/root/bootstrap/include/bits /mnt/root/bootstrap/include/net /mnt/root/bootstrap/include/netinet /mnt/root/bootstrap/include/netpacket /mnt/root/bootstrap/include/scsi /mnt/root/bootstrap/include/sys
+each /mnt/esp/sources/musl-1.1.24/stage1-headers.list /mnt/esp/root/bin/cp-i386 stage1-include/@1 /mnt/root/bootstrap/include/@1
+write /mnt/root/bootstrap/lib/libm.a "/* provided by libc.a */"
+write /mnt/root/bootstrap/lib/libpthread.a "/* provided by libc.a */"
+write /mnt/root/bootstrap/lib/librt.a "/* provided by libc.a */"
+write /mnt/root/bootstrap/lib/libdl.a "/* provided by libc.a */"
+write /mnt/root/bootstrap/lib/libcrypt.a "/* provided by libc.a */"
+write /mnt/root/bootstrap/lib/libutil.a "/* provided by libc.a */"
+write /mnt/root/bootstrap/lib/libresolv.a "/* provided by libc.a */"
+write /mnt/root/bootstrap/lib/libxnet.a "/* provided by libc.a */"
+
+# tcc again, on musl this time
+mkdir /mnt/root/bootstrap/lib/tcc
+runlog /mnt/esp/root/bin/tcc-i386 -ar rc /mnt/root/bootstrap/lib/tcc/libtcc1.a /mnt/root/bootstrap/lib/libtcc1_host.o /mnt/root/bootstrap/lib/alloca.o
+runlog /mnt/esp/root/bin/tcc-i386 -nostdlib -nostdinc -static -D ONE_SOURCE=1 -D TCC_TARGET_I386=1 -D HAVE_LONG_LONG=1 -D HAVE_FLOAT=1 -D CONFIG_TCC_STATIC=1 -D CONFIG_TCCBOOT=1 -D BOOTSTRAP=1 -D HAVE_SETJMP=1 -D HAVE_BITFIELD=1 -D 'CONFIG_SYSROOT=""' -D 'CONFIG_TCCDIR="/mnt/root/bootstrap/lib/tcc"' -D 'CONFIG_TCC_CRTPREFIX="/mnt/root/bootstrap/lib"' -D 'CONFIG_TCC_LIBPATHS="/mnt/root/bootstrap/lib"' -D 'CONFIG_TCC_SYSINCLUDEPATHS="/mnt/root/bootstrap/include"' -D 'CONFIG_TCC_ELFINTERP="/lib/ld-musl-i386.so.1"' -I /mnt/root/bootstrap/include /mnt/root/bootstrap/lib/crt1.o /mnt/root/bootstrap/lib/crti.o /mnt/esp/sources/tinycc/tcc.c /mnt/root/bootstrap/lib/libc.a /mnt/root/bootstrap/lib/tcc/libtcc1.a /mnt/root/bootstrap/lib/crtn.o -o /mnt/root/bootstrap/bin/tcc
+run /mnt/root/bootstrap/bin/tcc -v
+runlog /mnt/root/bootstrap/bin/tcc -static /mnt/esp/stage1/musl-test.c -lm -o /mnt/root/bootstrap/bin/musl-test
+run /mnt/root/bootstrap/bin/musl-test /mnt/root/bootstrap/musl-test.tmp

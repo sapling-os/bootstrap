@@ -1,0 +1,2 @@
+lib/getopt1.c lib/getopt.c lib/utils.c lib/obstack.c lib/regex.c sed/sed.c
+sed/compile.c sed/execute.c sed/regexp.c sed/fmt.c

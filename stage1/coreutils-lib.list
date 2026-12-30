@@ -1,0 +1,19 @@
+lib/acl.c lib/getdate.c lib/posixtm.c lib/posixver.c lib/strftime.c
+lib/getopt.c lib/getopt1.c lib/hash.c lib/hash-pjw.c lib/addext.c
+lib/argmatch.c lib/backupfile.c lib/basename.c lib/canon-host.c lib/closeout.c
+lib/cycle-check.c lib/diacrit.c lib/dirname.c lib/dup-safer.c lib/exclude.c
+lib/exitfail.c lib/filemode.c lib/file-type.c lib/fopen-safer.c
+lib/full-read.c lib/full-write.c lib/getstr.c lib/gettime.c lib/getugroups.c
+lib/hard-locale.c lib/human.c lib/idcache.c lib/isdir.c lib/imaxtostr.c
+lib/linebuffer.c lib/localcharset.c lib/long-options.c lib/makepath.c
+lib/mbswidth.c lib/md5.c lib/memcasecmp.c lib/memcoll.c lib/modechange.c
+lib/offtostr.c lib/path-concat.c lib/physmem.c lib/quote.c lib/quotearg.c
+lib/readtokens.c lib/safe-read.c lib/safe-write.c lib/same.c lib/save-cwd.c
+lib/savedir.c lib/settime.c lib/sha.c lib/stripslash.c lib/umaxtostr.c
+lib/unicodeio.c lib/userspec.c lib/version-etc.c lib/xgetcwd.c
+lib/xgethostname.c lib/xmalloc.c lib/xmemcoll.c lib/xnanosleep.c
+lib/xreadlink.c lib/xstrdup.c lib/xstrtod.c lib/xstrtol.c lib/xstrtoul.c
+lib/xstrtoimax.c lib/xstrtoumax.c lib/yesno.c lib/fnmatch.c lib/readutmp.c
+lib/strnlen.c lib/ftw.c lib/group-member.c lib/error.c lib/getcwd.c
+lib/canonicalize.c lib/regex.c lib/sig2str.c lib/rpmatch.c lib/obstack.c
+lib/fsusage.c lib/mountlist.c

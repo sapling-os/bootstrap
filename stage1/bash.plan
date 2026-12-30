@@ -1,0 +1,28 @@
+# config.h is from running bash's configure with this tcc + musl
+log Building bash 2.05b
+mkdir /mnt/root/bootstrap/src /mnt/root/bootstrap/build/bash
+cd /mnt/root/bootstrap/src
+runlog /mnt/esp/root/bin/ungz-i386 --file /mnt/esp/sources/archives/bash-2.05b.tar.gz --output /mnt/root/bootstrap/src/bash-2.05b.tar
+runlog /mnt/esp/root/bin/untar-i386 --file /mnt/root/bootstrap/src/bash-2.05b.tar
+run /mnt/esp/root/bin/rm-i386 /mnt/root/bootstrap/src/bash-2.05b.tar
+cd /mnt/root/bootstrap/src/bash-2.05b
+runlog /mnt/esp/root/bin/cp-i386 /mnt/esp/stage1/bash-config.h config.h
+runlog /mnt/esp/root/bin/cp-i386 /mnt/esp/stage1/bash-version.h version.h
+write builtins/pipesize.h "#define PIPESIZE 4096"
+runlog /mnt/root/bootstrap/bin/tcc -DHAVE_CONFIG_H -DSHELL '-DPROGRAM="bash"' '-DCONF_HOSTTYPE="i386"' '-DCONF_OSTYPE="linux-musl"' '-DCONF_MACHTYPE="i386-pc-linux-musl"' '-DCONF_VENDOR="pc"' -I. -I./include -I./lib -I./builtins -o mksyntax mksyntax.c
+runlog ./mksyntax -o syntax.c
+runlog /mnt/root/bootstrap/bin/tcc -DHAVE_CONFIG_H -DSHELL '-DPROGRAM="bash"' '-DCONF_HOSTTYPE="i386"' '-DCONF_OSTYPE="linux-musl"' '-DCONF_MACHTYPE="i386-pc-linux-musl"' '-DCONF_VENDOR="pc"' -I. -I./include -I./lib -I./builtins -o mksignames support/mksignames.c
+runlog ./mksignames signames.h
+cd builtins
+runlog /mnt/root/bootstrap/bin/tcc -DHAVE_CONFIG_H -DSHELL -I. -I.. -I../include -I../lib -o mkbuiltins mkbuiltins.c
+runlog ./mkbuiltins -externfile builtext.h -structfile builtins.c -noproduction -D . alias.def bind.def break.def builtin.def cd.def colon.def command.def declare.def echo.def enable.def eval.def getopts.def exec.def exit.def fc.def fg_bg.def hash.def help.def history.def jobs.def kill.def let.def read.def return.def set.def setattr.def shift.def source.def suspend.def test.def times.def trap.def type.def ulimit.def umask.def wait.def reserved.def pushd.def shopt.def printf.def complete.def
+each /mnt/esp/stage1/bash-defs.list ./mkbuiltins -D . @1
+cd ..
+each /mnt/esp/stage1/bash.list /mnt/root/bootstrap/bin/tcc -DHAVE_CONFIG_H -DSHELL '-DPROGRAM="bash"' '-DCONF_HOSTTYPE="i386"' '-DCONF_OSTYPE="linux-musl"' '-DCONF_MACHTYPE="i386-pc-linux-musl"' '-DCONF_VENDOR="pc"' -I. -I./include -I./lib -I./builtins -c @1 -o /mnt/root/bootstrap/build/bash/@2
+cd /mnt/root/bootstrap/build/bash
+runlog /mnt/root/bootstrap/bin/tcc -o /mnt/root/bootstrap/bin/bash @/mnt/root/bootstrap/build/objects
+mkdir /bin
+symlink /mnt/root/bootstrap/bin/bash /mnt/root/bootstrap/bin/sh
+symlink /mnt/root/bootstrap/bin/bash /bin/sh
+symlink /mnt/root/bootstrap/bin/bash /bin/bash
+run /bin/sh -c 'x=ok; for i in 1 2 3; do x=$x$i; done; test "$x" = ok123 && echo "bash $BASH_VERSION $(echo works) "'

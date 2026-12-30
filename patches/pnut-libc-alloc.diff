@@ -1,0 +1,133 @@
+--- a/elf.c
++++ b/elf.c
+@@ -89 +89 @@ void write_elf_p_header() {
+-  write_i32_le(5);                   // Program header flags. 5 = Not writable. (bits 0, 1, and 2 = executable, writable, readable) | dd
++  write_i32_le(7);
+@@ -98 +98 @@ void write_elf_p_header() {
+-  write_i32_le(0x78 + PROGRAM_SIZE); // p_memsz  String table : The size of the segment in memory | dq (problem code?)
++  write_i32_le(0x78 + PROGRAM_SIZE + (256 << 20));
+--- a/exe.c
++++ b/exe.c
+@@ -32 +32 @@ void generate_exe();
+-int code[CODE_SIZE];
++int *code;
+@@ -545 +545 @@ enum {
+-  init_next_lbl = alloc_label("init_next");
++  init_next_lbl = alloc_label("init_next")
+@@ -547 +547 @@ enum {
+-  jump(init_next_lbl);
++  jump(init_next_lbl)
+@@ -609,2 +609,2 @@ int alloc_label(char* name) {
+-#define assert_all_labels_defined(x) // No-op
+-#define add_label(lbl) // No-op
++#define assert_all_labels_defined(x)  0
++#define add_label(lbl)  0
+@@ -3563 +3563 @@ void init_forward_jump_table(int binding
+-#define init_forward_jump_table(binding)
++#define init_forward_jump_table(binding) 0
+--- a/pnut.c
++++ b/pnut.c
+@@ -436 +436 @@ int last_tok_column_number = 0;
+-intptr_t include_stack[INCLUDE_STACK_DEPTH * INCLUDE_ENTRY_SIZE];
++intptr_t include_stack[50];
+@@ -771 +771 @@ int hash;
+-intptr_t heap[HEAP_SIZE];
++intptr_t *heap;
+@@ -1027 +1027 @@ ast list3(const int child0, const int ch
+-#define tail(x) cdr_(LIST, x)
++#define tail(x) cdr(x)
+@@ -1242,7 +1242,7 @@ void dump_op(int op) {
+-#define dump_string(prefix, str)
+-#define dump_int(prefix, n)
+-#define dump_char(c)
+-#define dump_tok(tok)
+-#define dump_ident(symbol)
+-#define dump_node(node)
+-#define dump_op(op)
++#define dump_string(prefix, str) 0
++#define dump_int(prefix, n) 0
++#define dump_char(c) 0
++#define dump_tok(tok) 0
++#define dump_ident(symbol) 0
++#define dump_node(node) 0
++#define dump_op(op) 0
+@@ -1740 +1740 @@ void u64_to_obj(int *x) {
+-    val = -x[0];
++    val = -(x[0]);
+@@ -1749 +1749 @@ void u64_to_obj(int *x) {
+-#define INIT_ACCUM_DIGIT() val_32[0] = 0; val_32[1] = 0;
++#define INIT_ACCUM_DIGIT() val_32[0] = (val_32[1] = 0)
+@@ -1767,0 +1768 @@ int accum_digit(int base) {
++#ifndef SUPPORT_64_BIT_LITERALS
+@@ -1771,0 +1773 @@ int accum_digit(int base) {
++#endif
+@@ -2326 +2328 @@ void handle_preprocessor_directive() {
+-      while (!skip_inactive_line());
++      while (!skip_inactive_line()) { }
+@@ -3026 +3028 @@ void get_tok() {
+-            while (accum_digit(16));
++            while (accum_digit(16)) { }
+@@ -3031 +3033 @@ void get_tok() {
+-          while (accum_digit(8));
++          while (accum_digit(8)) { }
+@@ -3042 +3044 @@ void get_tok() {
+-        while (accum_digit(10));
++        while (accum_digit(10)) { }
+@@ -4311 +4313 @@ ast parse_postfix_expression(ast result)
+-  parse_postfix_expression(parse_parenthesized_expression(true));
++  parse_postfix_expression(parse_parenthesized_expression(true))
+@@ -4781 +4783 @@ void drop_rest_of_line(const int fd) {
+-  while ((c = read_char(fd)) != EOF && c != '\n');
++  while ((c = read_char(fd)) != EOF && c != '\n') { }
+@@ -4845,0 +4848,5 @@ int main(int argc, char **argv) {
++
++  heap = malloc(HEAP_SIZE * sizeof(intptr_t));
++  if (heap == 0) fatal_error("Could not allocate heap");
++  code = malloc(CODE_SIZE * sizeof(int));
++  if (code == 0) fatal_error("Could not allocate code buffer");
+--- a/portable_libc/src/stdlib.c
++++ b/portable_libc/src/stdlib.c
+@@ -6 +6 @@
+-#define HEAP_SIZE 26214400 // 25 MB heap size
++#define HEAP_SIZE 201326592
+@@ -18,0 +19 @@ int _heap_alloc = 0;
++void *_free_list = 0;
+@@ -23,5 +24,10 @@ void *malloc(size_t size) {
+-  size += sizeof(size_t); // size + size_t (for size)
+-  char *result = _heap + _heap_alloc;
+-  _heap_alloc += size;
+-  if (_heap_alloc > HEAP_SIZE) {
+-    return 0; // out of memory
++  if (size > HEAP_SIZE - sizeof(size_t)) return 0;
++  size = (size + 7) & ~(size_t)7;
++  void **link = &_free_list;
++  while (*link) {
++    void *block = *link;
++    if (*((size_t*)((char*)block - sizeof(size_t))) >= size) {
++      *link = *((void**)block);
++      return block;
++    }
++    link = (void**)block;
+@@ -28,0 +35,3 @@ void *malloc(size_t size) {
++  if (size + sizeof(size_t) > HEAP_SIZE - _heap_alloc) return 0;
++  char *result = _heap + _heap_alloc;
++  _heap_alloc += size + sizeof(size_t);
+@@ -34 +43,3 @@ void free(void *ptr) {
+-  return; // no-op
++  if (!ptr) return;
++  *((void**)ptr) = _free_list;
++  _free_list = ptr;
+@@ -42,0 +54 @@ void *realloc(void *ptr, size_t size) {
++    return 0;
+@@ -44 +55,0 @@ void *realloc(void *ptr, size_t size) {
+-    new_ptr = malloc(size);
+@@ -47 +58,6 @@ void *realloc(void *ptr, size_t size) {
+-      if (old_size < size) size = old_size; //
++      if (old_size >= size) return ptr;
++    }
++    new_ptr = malloc(size);
++    if (!new_ptr) return 0;
++    if (ptr) {
++      size = old_size;
+@@ -52,0 +69 @@ void *realloc(void *ptr, size_t size) {
++    free(ptr);

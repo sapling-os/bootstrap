@@ -1,0 +1,25 @@
+log Stage 1 plan loaded
+mkdir /mnt/root/bootstrap /mnt/root/bootstrap/bin /mnt/root/bootstrap/lib /mnt/root/bootstrap/include /mnt/root/sbin /mnt/root/bin
+
+# tcc i386 -> x86_64
+set HOME=/root
+set PATH=/mnt/root/bootstrap/bin:/mnt/esp/root/bin:/bin:/sbin:/usr/bin:/usr/sbin
+runlog /mnt/esp/root/bin/tcc-i386 -nostdlib -nostdinc -static -D TCC_TARGET_I386=1 -D BOOTSTRAP=1 -D HAVE_LONG_LONG=1 -D __intptr_t_defined=1 -I /mnt/esp/sources/pnut/portable_libc/include -c /mnt/esp/sources/tinycc/lib/libtcc1.c -o /mnt/root/bootstrap/lib/libtcc1_host.o
+runlog /mnt/esp/root/bin/tcc-i386 -nostdlib -nostdinc -static -D target_x86_64_linux -D PNUT_CC=1 -D BOOTSTRAP=1 -D HAVE_LONG_LONG=1 -D TCC_TARGET_I386=1 -D ADD_LIBC_STUB=1 -D __intptr_t_defined=1 -I /mnt/esp/sources/pnut/portable_libc/include -c /mnt/esp/sources/pnut/portable_libc/libc.c -o /mnt/root/bootstrap/lib/pnut_libc_host.o
+runlog /mnt/esp/root/bin/tcc-i386 -nostdlib -nostdinc -static -D target_x86_64_linux -D PNUT_CC=1 -D BOOTSTRAP=1 -D HAVE_LONG_LONG=1 -D HAVE_FLOAT=1 -D TCC_TARGET_X86_64=1 -D CONFIG_SYSROOT='"/"' -D CONFIG_TCC_CRTPREFIX='"/mnt/root/bootstrap/lib"' -D CONFIG_TCC_ELFINTERP='"/lib/ld-linux-x86-64.so.2"' -D CONFIG_TCC_SYSINCLUDEPATHS='"/mnt/esp/sources/pnut/portable_libc/include"' -D TCC_LIBGCC='"/mnt/root/bootstrap/lib/libc.a"' -D CONFIG_TCC_LIBTCC1_MES=0 -D CONFIG_TCCBOOT=1 -D CONFIG_TCC_STATIC=1 -D CONFIG_USE_LIBGCC=1 -D 'TCC_VERSION="0.9.27"' -D ONE_SOURCE=1 -D 'CONFIG_TCCDIR="/mnt/root/bootstrap/lib/tcc"' -D __intptr_t_defined=1 -I /mnt/esp/stage1 -I /mnt/esp/sources/pnut/portable_libc/include -c /mnt/esp/sources/tinycc/tcc.c -o /mnt/root/bootstrap/lib/tcc_cross_host.o
+runlog /mnt/esp/root/bin/tcc-i386 -nostdlib -static /mnt/esp/crt0_i386.S /mnt/root/bootstrap/lib/tcc_cross_host.o /mnt/root/bootstrap/lib/libtcc1_host.o /mnt/root/bootstrap/lib/pnut_libc_host.o -o /mnt/root/bootstrap/bin/tcc-x86_64
+run /mnt/root/bootstrap/bin/tcc-x86_64 -v
+
+# stage2 init
+runlog /mnt/root/bootstrap/bin/tcc-x86_64 -c /mnt/esp/stage2/init.c -o /mnt/root/bootstrap/lib/stage2_init.o
+runlog /mnt/root/bootstrap/bin/tcc-x86_64 -nostdlib -static /mnt/root/bootstrap/lib/stage2_init.o -o /mnt/root/sbin/init
+# i386 userland
+include /mnt/esp/stage1/musl.plan
+include /mnt/esp/stage1/make.plan
+include /mnt/esp/stage1/bash.plan
+include /mnt/esp/stage1/tools.plan
+run /bin/sh /mnt/esp/stage1/userland.sh
+run /bin/sh /mnt/esp/stage1/toolchain.sh
+# x86_64 toolchain + stage2 root
+run /bin/sh /mnt/esp/stage1/build.sh
+reboot

@@ -1,0 +1,452 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -Eeuo pipefail
+
+SCRIPT_PATH="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
+. "$(dirname "$SCRIPT_PATH")/common.sh"
+. host/uefi_shell.sh
+
+IMAGE=build/esp.img
+BUILD=0
+SHOW_ALL=0
+ASSUME_YES=0
+DRY_RUN=0
+ELEVATED=0
+TARGET=""
+KERNEL_BLOBS=0
+BLOBS_FILE=""
+
+ORIGINAL_ARGS=("$@")
+
+# P3 gets whatever is left
+make_workspace() { # disk, bytes
+	local sectors=$(($2 / 512 - P3_START))
+	# mbr max
+	[[ $sectors -le 4294967295 ]] || sectors=4294967295
+	printf '%s, %s\n' "$P3_START" "$sectors" |
+		sfdisk -q --force --no-reread -N 3 "$1" >/dev/null || return 1
+	mke2fs -q -F -t ext4 -b 4096 -L SAPLING_WORK -E "offset=$COPY_BYTES" "$1" \
+		"$((sectors / 2))K"
+}
+
+trap remove_shell_tmp EXIT
+
+usage() {
+	cat <<EOF
+Usage: $(basename "$0") [options]
+
+Prepare build/esp.img and write it to a USB disk. All data on the target disk is
+destroyed.
+
+Options:
+  -b, --build        rebuild the image before writing
+  -a, --all          list all disks, not just USB/removable ones
+  -y, --yes          do not ask for the confirmation phrase
+  -n, --dry-run      show what would be written without changing anything
+  -d, --device DEV   write to DEV instead of showing the selection menu
+  -i, --image PATH   write the image at absolute PATH instead of build/esp.img
+  --uefi-shell PATH  use absolute PATH as the UEFI Shell instead of extracting it
+  --no-uefi-shell    do not add a UEFI Shell to the USB
+  --include-kernel-blobs
+                     add closed firmware for Wi-Fi and network cards to the USB
+  -h, --help         show this help
+
+When the image does not exist it is built automatically. Only the first two
+partitions are copied; the last one (the ext4 workspace) is created empty and
+fills the rest of the disk, so the USB may be smaller than the image. The script
+asks for sudo if it is not already running as root.
+
+By default a UEFI Shell is extracted from the locally installed OVMF firmware
+and installed as the initial \EFI\BOOT\BOOTX64.EFI payload so the first boot
+runs startup.nsh automatically; a rescue copy is also placed at /shellx64.efi.
+No network access is used. Use --uefi-shell to provide a signed or custom
+shell, or --no-uefi-shell to skip it.
+EOF
+}
+
+while [[ $# -gt 0 ]]; do
+	case "$1" in
+	-b|--build) BUILD=1; shift ;;
+	-a|--all) SHOW_ALL=1; shift ;;
+	-y|--yes) ASSUME_YES=1; shift ;;
+	-n|--dry-run) DRY_RUN=1; shift ;;
+	-d|--device)
+		if [[ $# -lt 2 ]]; then
+			echo "missing argument for $1" >&2
+			exit 1
+		fi
+		TARGET="$2"
+		shift 2
+		;;
+	-i|--image)
+		if [[ $# -lt 2 || "$2" != /* || ! -f "$2" ]]; then
+			echo "$1 requires the absolute path of an existing image" >&2
+			exit 1
+		fi
+		IMAGE="$2"
+		shift 2
+		;;
+	--uefi-shell)
+		if [[ $# -lt 2 ]]; then
+			echo "missing argument for $1" >&2
+			exit 1
+		fi
+		if [[ "$2" != /* ]]; then
+			echo "--uefi-shell requires an absolute path" >&2
+			exit 1
+		fi
+		if [[ ! -f "$2" ]]; then
+			echo "UEFI shell not found: $2" >&2
+			exit 1
+		fi
+		UEFI_SHELL="$2"
+		NO_UEFI_SHELL=0
+		shift 2
+		;;
+	--no-uefi-shell)
+		NO_UEFI_SHELL=1
+		UEFI_SHELL=""
+		shift
+		;;
+	--include-kernel-blobs) KERNEL_BLOBS=1; shift ;;
+	--elevated) ELEVATED=1; shift ;;
+	-h|--help) usage; exit 0 ;;
+	*) echo "unknown option: $1" >&2; usage >&2; exit 1 ;;
+	esac
+done
+
+if [[ $ELEVATED -eq 0 ]]; then
+	if [[ $EUID -ne 0 && $DRY_RUN -eq 0 ]]; then
+		if ! command -v sudo >/dev/null 2>&1; then
+			echo "This script must run as root to write to a disk." >&2
+			exit 1
+		fi
+		echo "Administrator privileges are required; re-running with sudo..."
+		exec sudo bash "$SCRIPT_PATH" --elevated "${ORIGINAL_ARGS[@]}"
+	fi
+	ELEVATED=1
+fi
+
+if [[ $BUILD -eq 1 || ! -f "$IMAGE" ]]; then
+	echo "Preparing $IMAGE..."
+	if [[ $EUID -eq 0 && -n "${SUDO_USER:-}" && "$SUDO_USER" != "root" ]]; then
+		# don't leave root-owned files around
+		sudo -u "$SUDO_USER" -- bash host/setup_fs.sh
+	else
+		bash host/setup_fs.sh
+	fi
+fi
+
+if [[ $KERNEL_BLOBS -eq 1 ]]; then
+	if [[ $EUID -eq 0 && -n "${SUDO_USER:-}" && "$SUDO_USER" != "root" ]]; then
+		BLOBS_FILE="$(sudo -u "$SUDO_USER" -- bash host/kernel_blobs.sh)"
+	else
+		BLOBS_FILE="$(bash host/kernel_blobs.sh)"
+	fi
+fi
+
+if [[ ! -f "$IMAGE" ]]; then
+	echo "$IMAGE not found; run with --build" >&2
+	exit 1
+fi
+if ! command -v lsblk >/dev/null 2>&1; then
+	echo "lsblk is required (install util-linux)" >&2
+	exit 1
+fi
+if ! command -v sfdisk >/dev/null 2>&1 || ! command -v mke2fs >/dev/null 2>&1; then
+	echo "sfdisk and mke2fs are required to create the workspace partition" >&2
+	exit 1
+fi
+
+# don't copy P3, it gets made on the usb
+P3_START="$(sfdisk -d "$IMAGE" | awk -F'start= *' '/start=/{split($2,a,","); s=a[1]} END{print s}')"
+if [[ ! "$P3_START" =~ ^[0-9]+$ ]]; then
+	echo "Could not determine the workspace partition start from $IMAGE." >&2
+	exit 1
+fi
+COPY_BYTES=$((P3_START * 512))
+MIN_BYTES=$((COPY_BYTES + 2048 * 1048576))
+
+ROOT_SRC="$(findmnt -n -o SOURCE / 2>/dev/null || true)"
+ROOT_SRC="${ROOT_SRC%%\[*}" # btrfs subvol
+if [[ -n "$ROOT_SRC" ]]; then
+	ROOT_SRC="$(readlink -f "$ROOT_SRC" 2>/dev/null || printf '%s' "$ROOT_SRC")"
+fi
+ROOT_DISK=""
+if [[ -n "$ROOT_SRC" && -b "$ROOT_SRC" ]]; then
+	ROOT_DISK="$(lsblk -dn -o PKNAME "$ROOT_SRC" 2>/dev/null | head -n1 || true)"
+	if [[ -z "$ROOT_DISK" && "$(lsblk -dn -o TYPE "$ROOT_SRC" 2>/dev/null)" == "disk" ]]; then
+		ROOT_DISK="$(basename "$ROOT_SRC")"
+	fi
+fi
+
+# don't offer the disk we're running from
+SCRIPT_SRC="$(findmnt -n -o SOURCE --target "$PWD" 2>/dev/null || true)"
+SCRIPT_SRC="${SCRIPT_SRC%%\[*}"
+SCRIPT_DISK=""
+if [[ -n "$SCRIPT_SRC" && -b "$SCRIPT_SRC" ]]; then
+	SCRIPT_DISK="$(lsblk -dn -o PKNAME "$SCRIPT_SRC" 2>/dev/null | head -n1 || true)"
+	if [[ -z "$SCRIPT_DISK" && "$(lsblk -dn -o TYPE "$SCRIPT_SRC" 2>/dev/null)" == "disk" ]]; then
+		SCRIPT_DISK="$(basename "$SCRIPT_SRC")"
+	fi
+fi
+
+device_is_usb() {
+	local path="$1"
+	local tran rm
+	tran="$(lsblk -dn -o TRAN "$path" 2>/dev/null | tr -d '[:space:]')"
+	rm="$(lsblk -dn -o RM "$path" 2>/dev/null | tr -d '[:space:]')"
+	[[ "$tran" == "usb" || "$rm" == "1" ]]
+}
+
+device_bytes() {
+	blockdev --getsize64 "$1" 2>/dev/null || printf '0'
+}
+
+describe_device() {
+	local path="$1"
+	local size model mount_state
+	size="$(lsblk -dn -o SIZE "$path" 2>/dev/null | tr -d '[:space:]')"
+	model="$(lsblk -dn -o MODEL "$path" 2>/dev/null | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+	[[ -n "$model" ]] || model="unknown model"
+	mount_state=""
+	if [[ -n "$(lsblk -ln -o MOUNTPOINT "$path" 2>/dev/null | sed '/^$/d')" ]]; then
+		mount_state=", mounted"
+	fi
+	printf '%s  %s  %s%s' "$path" "${size:-?}" "$model" "$mount_state"
+}
+
+resolve_uefi_shell
+if [[ -n "$SHELL_FILE" ]] && ! command -v mcopy >/dev/null 2>&1; then
+	echo "mcopy is required to add the UEFI Shell (install mtools)." >&2
+	exit 1
+fi
+
+if [[ -z "$TARGET" ]]; then
+	DEV_PATHS=()
+	DEV_LABELS=()
+
+	while read -r name type; do
+		[[ "$type" == "disk" ]] || continue
+		[[ -n "$name" ]] || continue
+		path="/dev/$name"
+		if [[ -n "$ROOT_DISK" && "$name" == "$ROOT_DISK" ]]; then
+			continue
+		fi
+		if [[ -n "$SCRIPT_DISK" && "$name" == "$SCRIPT_DISK" ]]; then
+			continue
+		fi
+		usb=0
+		if device_is_usb "$path"; then
+			usb=1
+		fi
+		if [[ $SHOW_ALL -eq 0 && $usb -eq 0 ]]; then
+			continue
+		fi
+
+		label="$(describe_device "$path")"
+		[[ $usb -eq 1 ]] && label="$label  [USB]"
+		bytes="$(device_bytes "$path")"
+		if [[ "$bytes" != "0" && $bytes -lt $MIN_BYTES ]]; then
+			label="$label  [too small for $IMAGE]"
+		fi
+
+		DEV_PATHS+=("$path")
+		DEV_LABELS+=("$label")
+	done < <(lsblk -dn -o NAME,TYPE)
+
+	if [[ ${#DEV_PATHS[@]} -eq 0 ]]; then
+		echo "No usable disks found." >&2
+		[[ $SHOW_ALL -eq 0 ]] && echo "Try --all to list all disks." >&2
+		exit 1
+	fi
+
+	echo "Select the disk to overwrite:"
+	PS3="Device number: "
+	select choice in "${DEV_LABELS[@]}"; do
+		if [[ -n "${choice:-}" ]]; then
+			TARGET="${DEV_PATHS[$((REPLY - 1))]}"
+			break
+		fi
+		echo "Invalid selection." >&2
+	done
+else
+	if [[ ! -b "$TARGET" ]]; then
+		echo "$TARGET is not a block device." >&2
+		exit 1
+	fi
+	TYPE="$(lsblk -dn -o TYPE "$TARGET" 2>/dev/null || true)"
+	if [[ "$TYPE" != "disk" && "$TYPE" != "loop" ]]; then
+		echo "$TARGET is not a whole disk (type: ${TYPE:-unknown})." >&2
+		exit 1
+	fi
+	if [[ -n "$ROOT_DISK" && "$(basename "$TARGET")" == "$ROOT_DISK" ]]; then
+		echo "Refusing to overwrite $TARGET because it contains /." >&2
+		exit 1
+	fi
+	if [[ -n "$SCRIPT_DISK" && "$(basename "$TARGET")" == "$SCRIPT_DISK" ]]; then
+		echo "Refusing to overwrite $TARGET because this checkout is on it." >&2
+		exit 1
+	fi
+fi
+
+TARGET_BYTES="$(device_bytes "$TARGET")"
+if [[ "$TARGET_BYTES" != "0" && $TARGET_BYTES -lt $MIN_BYTES ]]; then
+	echo "$TARGET is too small ($TARGET_BYTES < $MIN_BYTES bytes)." >&2
+	exit 1
+fi
+
+echo
+echo "Target: $(describe_device "$TARGET")"
+echo "Image:  $IMAGE ($COPY_BYTES bytes to copy)"
+if [[ -n "$SHELL_FILE" ]]; then
+	echo "Shell:  $SHELL_SOURCE -> /EFI/BOOT/BOOTX64.EFI (initial payload)"
+else
+	echo "Shell:  disabled"
+fi
+if [[ -n "$BLOBS_FILE" ]]; then
+	echo "Blobs:  ${BLOBS_FILE##*/} (closed firmware)"
+else
+	echo "Blobs:  none; most Wi-Fi cards need --include-kernel-blobs"
+fi
+echo "This will permanently erase all data on $TARGET."
+if [[ $ASSUME_YES -ne 1 ]]; then
+	read -r -p "Type $TARGET to confirm: " answer
+	if [[ "$answer" != "$TARGET" ]]; then
+		echo "Aborted." >&2
+		exit 1
+	fi
+fi
+
+if [[ $DRY_RUN -eq 1 ]]; then
+	echo "Dry run: would wipe and write $IMAGE to $TARGET."
+	if [[ -n "$SHELL_FILE" ]]; then
+		echo "Dry run: would add the UEFI Shell as the initial /EFI/BOOT/BOOTX64.EFI payload."
+	else
+		echo "Dry run: no UEFI Shell would be added."
+	fi
+	if [[ -n "$BLOBS_FILE" ]]; then
+		echo "Dry run: would add ${BLOBS_FILE##*/}."
+	fi
+	echo "Dry run: would create partition 3 in the remaining USB space."
+	exit 0
+fi
+
+while read -r node fstype; do
+	[[ "$fstype" == "swap" ]] || continue
+	echo "Disabling swap on /dev/$node"
+	swapoff "/dev/$node"
+done < <(lsblk -ln -o NAME,FSTYPE "$TARGET")
+
+while read -r mountpoint; do
+	[[ -n "$mountpoint" ]] || continue
+	echo "Unmounting $mountpoint"
+	if ! umount "$mountpoint"; then
+		echo "Could not unmount $mountpoint; close anything using it and try again." >&2
+		exit 1
+	fi
+done < <(lsblk -ln -o MOUNTPOINT "$TARGET")
+
+echo "Clearing old partition and filesystem signatures..."
+if command -v wipefs >/dev/null 2>&1; then
+	wipefs -a "$TARGET"
+else
+	dd if=/dev/zero of="$TARGET" bs=1M count=10 status=none
+fi
+if command -v partprobe >/dev/null 2>&1; then
+	partprobe "$TARGET" >/dev/null 2>&1 || true
+fi
+
+echo "Writing $IMAGE to $TARGET..."
+dd if="$IMAGE" of="$TARGET" bs=4M count="$COPY_BYTES" iflag=count_bytes \
+	status=progress conv=fsync
+sync
+blockdev --flushbufs "$TARGET" 2>/dev/null || true
+
+# has to happen before we touch the partition table
+echo "Verifying..."
+if ! cmp -n "$COPY_BYTES" "$IMAGE" "$TARGET"; then
+	echo "Verification failed: $TARGET does not match $IMAGE." >&2
+	exit 1
+fi
+
+echo "Creating the workspace partition..."
+TARGET_BYTES="$(blockdev --getsize64 "$TARGET")"
+if ! make_workspace "$TARGET" "$TARGET_BYTES"; then
+	echo "Failed to create partition 3 on $TARGET." >&2
+	exit 1
+fi
+sync
+blockdev --flushbufs "$TARGET" 2>/dev/null || true
+if command -v partprobe >/dev/null 2>&1; then
+	partprobe "$TARGET" >/dev/null 2>&1 || true
+fi
+
+if [[ -n "$SHELL_FILE" ]]; then
+	BOOTSTRAP_PENDING=0
+	# once stage1 is done BOOTX64.EFI is a kernel, leave it
+	if mtype -i "${TARGET}@@1048576" ::/startup.nsh >/dev/null 2>&1 &&
+		! mtype -i "${TARGET}@@1048576" ::/state/stage1.done >/dev/null 2>&1; then
+		BOOTSTRAP_PENDING=1
+	fi
+	if [[ "$BOOTSTRAP_PENDING" -eq 1 ]]; then
+		echo "Installing UEFI Shell as the initial /EFI/BOOT/BOOTX64.EFI payload..."
+		add_boot_shell "$TARGET"
+	fi
+	echo "Adding rescue UEFI Shell as /shellx64.efi..."
+	if ! mcopy -o -i "${TARGET}@@1048576" "$SHELL_FILE" ::/shellx64.efi; then
+		echo "Failed to add the rescue UEFI Shell to the USB." >&2
+		exit 1
+	fi
+	sync
+	blockdev --flushbufs "$TARGET" 2>/dev/null || true
+fi
+
+if [[ -n "$BLOBS_FILE" ]]; then
+	echo "Adding the network firmware..."
+	BLOBS_DEST="::/sources/${BLOBS_FILE##*/}"
+	if ! mcopy -o -i "${TARGET}@@1048576" "$BLOBS_FILE" "$BLOBS_DEST"; then
+		echo "Failed to add the network firmware to the USB." >&2
+		exit 1
+	fi
+	sync
+	blockdev --flushbufs "$TARGET" 2>/dev/null || true
+	if ! mtype -i "${TARGET}@@1048576" "$BLOBS_DEST" | cmp -s - "$BLOBS_FILE"; then
+		echo "The network firmware on the USB does not match $BLOBS_FILE." >&2
+		exit 1
+	fi
+fi
+
+echo "Checking the EFI partition..."
+if command -v mtype >/dev/null 2>&1; then
+	if ! mtype -i "${TARGET}@@1048576" ::/startup.nsh >/dev/null 2>&1; then
+		echo "Warning: could not read /startup.nsh back from the FAT partition." >&2
+	fi
+	if [[ -n "$SHELL_FILE" ]] &&
+		! mtype -i "${TARGET}@@1048576" ::/shellx64.efi | cmp -s - "$SHELL_FILE"; then
+		echo "Warning: could not verify /shellx64.efi on the FAT partition." >&2
+	fi
+	if [[ -n "$SHELL_FILE" ]] &&
+		[[ "$BOOTSTRAP_PENDING" -eq 1 ]] &&
+		! mtype -i "${TARGET}@@1048576" ::/EFI/BOOT/BOOTX64.EFI | cmp -s - "$SHELL_FILE"; then
+		echo "Warning: could not verify /EFI/BOOT/BOOTX64.EFI on the FAT partition." >&2
+	fi
+fi
+
+echo "Done. Boot from $TARGET in UEFI mode to run the bootstrap."
+if [[ -n "$SHELL_FILE" ]]; then
+	cat <<'EOF'
+
+First boot is automatic in UEFI mode: firmware starts
+\EFI\BOOT\BOOTX64.EFI, which is the UEFI Shell running startup.nsh.
+
+If startup.nsh does not run, use the rescue shell:
+  Shell> map -r
+  Shell> FSx:
+  Shell> startup.nsh
+
+After bootstrap, boot \EFI\BOOT\BOOTX64.EFI normally.
+EOF
+else
+	echo "No UEFI Shell was added; run /startup.nsh with your own shell."
+fi

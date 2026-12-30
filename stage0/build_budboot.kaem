@@ -1,0 +1,45 @@
+cd /
+
+TOOLS=/root/bin
+P=/pnut
+
+# tccpe, a PE cross compiler
+${TOOLS}/posix-runner ${TOOLS}/tcc-x86_64 \
+    -shared -nostdlib -nostdinc \
+    -D target_x86_64_linux \
+    -D BOOTSTRAP=1 \
+    -D HAVE_LONG_LONG=1 \
+    -D TCC_TARGET_X86_64=1 \
+    -D TCC_TARGET_PE=1 \
+    -D CONFIG_SYSROOT=\"/\" \
+    -D CONFIG_TCC_CRTPREFIX=\"/mes/lib\" \
+    -D CONFIG_TCC_SYSINCLUDEPATHS=\"/mes/include\" \
+    -D CONFIG_TCC_LIBTCC1_MES=0 \
+    -D CONFIG_TCCBOOT=1 \
+    -D CONFIG_TCC_STATIC=1 \
+    -D TCC_VERSION=\"0.9.27\" \
+    -D ONE_SOURCE=1 \
+    -D CONFIG_TCCDIR=\"/mes/lib/tcc\" \
+    -D __intptr_t_defined=1 \
+    -D ADD_LIBC_STUB=1 \
+    -I /tinycc/include \
+    -I ${P}/portable_libc/include/ \
+    -I /tinycc \
+    -I /budboot/ \
+    /crt0_x86_64.S \
+    /tcc_pe_wrap.c \
+    /tcc_compat.c \
+    /tinycc/lib/va_list.c \
+    ${P}/portable_libc/libc.c \
+    -o ${TOOLS}/tccpe
+
+${TOOLS}/posix-runner ${TOOLS}/tccpe -v
+
+# budboot
+${TOOLS}/posix-runner ${TOOLS}/tccpe \
+    -nostdlib -nostdinc \
+    -Wl,-subsystem=efiapp \
+    -I /budboot/ \
+    /budboot/boot.c \
+    /memmove.c \
+    -o /budboot/BOOTX64.EFI

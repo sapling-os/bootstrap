@@ -1,0 +1,379 @@
+diff --git a/M2libc/uefi/fcntl.c b/M2libc/uefi/fcntl.c
+--- a/M2libc/uefi/fcntl.c
++++ b/M2libc/uefi/fcntl.c
+@@ -74,0 +75,8 @@ int _open(char* name, int flag, int mode)
++	else if (flag & O_RDWR)
++	{
++		mode = EFI_FILE_MODE_READ | EFI_FILE_MODE_WRITE;
++	}
++	else if (flag & O_WRONLY)
++	{
++		mode = EFI_FILE_MODE_WRITE;
++	}
+--- a/M2libc/uefi/unistd.c
++++ b/M2libc/uefi/unistd.c
+@@ -218 +218 @@ int read(int fd, char* buf, unsigned cou
+-	__uefi_3(fd, &count, buf, f->read);
++	if (__uefi_3(fd, &count, buf, f->read) != EFI_SUCCESS) return -1;
+--- a/M2libc/amd64/amd64_defs.M1
++++ b/M2libc/amd64/amd64_defs.M1
+@@ -125,2 +125,4 @@
+ DEFINE mov_ss,eax 8ED0
++DEFINE mov_ax,cs 668CC8
++DEFINE mov_ax,ss 668CD0
+ DEFINE movzx_rax,al 480FB6C0
+@@ -176,2 +178,3 @@
+ DEFINE shr_rdx, 48C1EA
++DEFINE shl_rdx,32 48C1E220
+ DEFINE shl_rax,cl 48D3E0
+@@ -202,2 +205,4 @@
+ DEFINE sub_rsp,r15 4C29FC
++DEFINE sti FB
++DEFINE test_r11d, 41F7C3
+ DEFINE syscall 0F05
+--- a/posix-runner/posix-runner.c
++++ b/posix-runner/posix-runner.c
+@@ -14,7 +13,0 @@
+-#define PT_PRESENT 0
+-#define PT_WRITABLE 1
+-#define PT_HUGE_PAGE 7
+-
+-void* uefi_page_table;
+-void* page_table;
+-
+@@ -24,0 +18,3 @@ void* page_table;
++#define MSR_FMASK (0x60000084 + 0x60000000)
++#define FLAGS_IF 0x200
++
+@@ -26 +22,15 @@ void* syscall_table;
+-int prev_tpl;
++ulong saved_fmask;
++ulong saved_star;
++ulong saved_lstar;
++ulong saved_efer;
++ulong firmware_ss;
++int syscalls_active;
++
++void restore_syscalls();
++
++void runner_exit(int status)
++{
++    if (syscalls_active) restore_syscalls();
++    exit(status);
++}
++#define exit runner_exit
+@@ -60,12 +70,2 @@ void* _saved_memory;
+-
+-void* get_cr3()
+-{
+-    asm("mov_rax,cr3");
+-}
+-
+-void set_cr3(long address)
+-{
+-    asm("lea_rax,[rbp+DWORD] %-8"
+-    "mov_rax,[rax]"
+-    "mov_cr3,rax");
+-}
++void* _fork_stack_pointer;
++void* _fork_frame_pointer;
+@@ -84 +84 @@ void* get_stack()
+-int extract_field(char* file_data, int position, int length)
++long extract_field(char* file_data, long position, long length)
+@@ -91 +91 @@ int extract_field(char* file_data, int p
+-int load_elf(FILE* file_in, struct process* current)
++long extract_u16(char* data, long position)
+@@ -93,2 +93,104 @@ int load_elf(FILE* file_in, struct proce
+-    int file_size = fseek(file_in, 0, SEEK_END);
+-    char* file_data = calloc(1, file_size + 0x1000); /* Allocate extra space in case application tries to use it */
++    return (data[position] & 255) | ((data[position + 1] & 255) << 8);
++}
++
++long extract_u32(char* data, long position)
++{
++    return (data[position] & 255) |
++           ((data[position + 1] & 255) << 8) |
++           ((data[position + 2] & 255) << 16) |
++           ((data[position + 3] & 255) << 24);
++}
++
++void apply_relocations(char* file_data, char* image, long min_vaddr)
++{
++    long e_shoff = extract_field(file_data, 0x28, 8);
++    long e_shentsize = extract_u16(file_data, 0x3a);
++    long e_shnum = extract_u16(file_data, 0x3c);
++    long i;
++    long j;
++
++    for (i = 0; i < e_shnum; i += 1) {
++        long sh = e_shoff + i * e_shentsize;
++        long sh_type = extract_u32(file_data, sh + 4);
++        long sh_offset;
++        long sh_size;
++        long sh_link;
++        long sh_entsize;
++        long sym_sh;
++        long sym_offset;
++        long sym_entsize;
++
++        if (sh_type != 4) continue; /* SHT_RELA */
++        sh_offset = extract_field(file_data, sh + 24, 8);
++        sh_size = extract_field(file_data, sh + 32, 8);
++        sh_link = extract_u32(file_data, sh + 40);
++        sh_entsize = extract_field(file_data, sh + 56, 8);
++        if (sh_entsize == 0) continue;
++
++        sym_sh = e_shoff + sh_link * e_shentsize;
++        sym_offset = extract_field(file_data, sym_sh + 24, 8);
++        sym_entsize = extract_field(file_data, sym_sh + 56, 8);
++        if (sym_entsize == 0) continue;
++
++        for (j = 0; j < sh_size; j += sh_entsize) {
++            long rel = sh_offset + j;
++            long r_offset = extract_field(file_data, rel, 8);
++            long type = extract_u32(file_data, rel + 8);
++            long sym_index = extract_u32(file_data, rel + 12);
++            long r_addend = extract_field(file_data, rel + 16, 8);
++            long sym_value = 0;
++            long target_offset = r_offset - min_vaddr;
++            char* target = image + target_offset;
++            long value;
++
++            if (sym_index != 0) {
++                sym_value = extract_field(file_data,
++                    sym_offset + sym_index * sym_entsize + 8, 8);
++            }
++
++            if (type == 8) { /* R_X86_64_RELATIVE */
++                value = (long)image + r_addend - min_vaddr;
++                memcpy(target, &value, 8);
++            } else if ((type == 6) || (type == 7)) { /* GLOB_DAT / JUMP_SLOT */
++                value = (long)image + sym_value - min_vaddr;
++                memcpy(target, &value, 8);
++            } else if (type == 1) { /* R_X86_64_64 */
++                value = (long)image + sym_value + r_addend - min_vaddr;
++                memcpy(target, &value, 8);
++            } else if ((type == 2) || (type == 4)) { /* PC32 / PLT32 */
++                int value32;
++                long s = (long)image + sym_value - min_vaddr;
++                long p = (long)image + r_offset - min_vaddr;
++                value32 = (int)(s + r_addend - p);
++                memcpy(target, &value32, 4);
++            } else if ((type == 10) || (type == 11)) { /* 32 / 32S */
++                int value32;
++                value32 = (int)((long)image + sym_value + r_addend - min_vaddr);
++                memcpy(target, &value32, 4);
++            }
++        }
++    }
++}
++
++int load_elf(int file_in, struct process* current)
++{
++    int file_size;
++    char* file_data;
++    long e_phoff;
++    long e_phentsize;
++    long e_phnum;
++    long min_vaddr;
++    long max_end;
++    long i;
++    char* image;
++    long image_size;
++    long got;
++    long n;
++
++    /* M2libc fopen slurps the file and never checks for short reads */
++    file_size = _get_file_size(file_in);
++    if (file_size < 64) {
++        close(file_in);
++        return 1;
++    }
++    file_data = calloc(1, file_size + 0x1000); /* Allocate extra space in case application tries to use it */
+@@ -99,3 +201,11 @@ int load_elf(FILE* file_in, struct proce
+-    rewind(file_in);
+-    fread(file_data, 1, file_size, file_in);
+-    fclose(file_in);
++    got = 0;
++    while (got < file_size) {
++        n = read(file_in, file_data + got, file_size - got);
++        if (n <= 0) break;
++        got += n;
++    }
++    close(file_in);
++    if (got != file_size) {
++        fputs("Could not read complete ELF file.\n", stderr);
++        exit(1);
++    }
+@@ -107,2 +217,46 @@ int load_elf(FILE* file_in, struct proce
+-    current->program.address = file_data;
+-    current->program.length = file_size;
++
++    e_phoff = extract_field(file_data, 0x20, 8);
++    e_phentsize = extract_u16(file_data, 0x36);
++    e_phnum = extract_u16(file_data, 0x38);
++    min_vaddr = -1;
++    max_end = 0;
++
++    for (i = 0; i < e_phnum; i += 1) {
++        long ph = e_phoff + i * e_phentsize;
++        long p_type = extract_u32(file_data, ph);
++        long p_vaddr;
++        long p_memsz;
++        if (p_type != 1) continue; /* PT_LOAD */
++        p_vaddr = extract_field(file_data, ph + 16, 8);
++        p_memsz = extract_field(file_data, ph + 40, 8);
++        if ((min_vaddr < 0) || (p_vaddr < min_vaddr)) min_vaddr = p_vaddr;
++        if (p_vaddr + p_memsz > max_end) max_end = p_vaddr + p_memsz;
++    }
++
++    if (min_vaddr < 0) return 1;
++    image_size = max_end - min_vaddr;
++    if (image_size < file_size) image_size = file_size;
++    image = calloc(1, image_size + 0x1000);
++    if (image == NULL) {
++        fputs("Could not allocate memory to load ELF file.\n", stderr);
++        exit(1);
++    }
++
++    for (i = 0; i < e_phnum; i += 1) {
++        long ph = e_phoff + i * e_phentsize;
++        long p_type = extract_u32(file_data, ph);
++        long p_offset;
++        long p_vaddr;
++        long p_filesz;
++        if (p_type != 1) continue;
++        p_offset = extract_field(file_data, ph + 8, 8);
++        p_vaddr = extract_field(file_data, ph + 16, 8);
++        p_filesz = extract_field(file_data, ph + 32, 8);
++        memcpy(image + (p_vaddr - min_vaddr), file_data + p_offset, p_filesz);
++    }
++
++    apply_relocations(file_data, image, min_vaddr);
++    free(file_data);
++
++    current->program.address = image;
++    current->program.length = image_size;
+@@ -114,3 +268,3 @@ void* entry_point(char* raw_elf)
+-    int entry_point = extract_field(raw_elf, 24, 8);
+-    int header_table = extract_field(raw_elf, 32, 8);
+-    int base_address = extract_field(raw_elf, header_table + 0x10, 8);
++    long entry_point = extract_field(raw_elf, 24, 8);
++    long header_table = extract_field(raw_elf, 32, 8);
++    long base_address = extract_field(raw_elf, header_table + 0x10, 8);
+@@ -137 +291 @@ void jump(void* start_address, int argc,
+-    for (; *e != 0; e += sizeof(char *)) {
++    for (; *e != 0; e += 1) {
+@@ -221 +375 @@ int sys_lseek(int fd, int offset, int wh
+-int sys_brk(void* addr, void, void, void, void, void)
++long sys_brk(void* addr, void, void, void, void, void)
+@@ -242,0 +397,5 @@ int sys_fork(void, void, void, void, voi
++    asm("mov_rax,rsp"
++        "mov_[rip+DWORD],rax %GLOBAL__fork_stack_pointer"
++        "mov_[rip+DWORD],rbp %GLOBAL__fork_frame_pointer"
++    );
++
+@@ -244 +403 @@ int sys_fork(void, void, void, void, voi
+-    current_process->saved_stack_pointer = get_stack();
++    current_process->saved_stack_pointer = _fork_stack_pointer;
+@@ -291,3 +450,2 @@ int sys_execve(char* file_name, char** a
+-    FILE* file_in;
+-    file_in = fopen(file_name, "r");
+-    if (file_in == NULL) {
++    int file_in = open(file_name, O_RDONLY, 0);
++    if (file_in == -1) {
+@@ -341 +498,0 @@ void sys_exit(unsigned value, void, void
+-    current_process->saved_stack_pointer;
+@@ -343 +500,3 @@ void sys_exit(unsigned value, void, void
+-    asm("mov_rsp,rax"
++    asm("mov_rbp,[rip+DWORD] %GLOBAL__fork_frame_pointer"
++        "mov_rax,[rip+DWORD] %GLOBAL__fork_stack_pointer"
++        "mov_rsp,rax"
+@@ -429 +588 @@ void wrmsr(unsigned msr, int low, int hi
+-void wrmsrl(unsigned msr, long value)
++void wrmsrl(unsigned msr, ulong value)
+@@ -431 +590 @@ void wrmsrl(unsigned msr, long value)
+-    wrmsr(msr, value && 0xFFFFFFFF, value >> 32);
++    wrmsr(msr, value, value >> 32);
+@@ -439 +598 @@ ulong rdmsrl(unsigned msr)
+-        "shr_rdx, !20"
++        "shl_rdx,32"
+@@ -443,0 +603,19 @@ ulong rdmsrl(unsigned msr)
++void restore_syscalls()
++{
++    wrmsrl(MSR_LSTAR, saved_lstar);
++    wrmsrl(MSR_STAR, saved_star);
++    wrmsrl(MSR_FMASK, saved_fmask);
++    wrmsrl(MSR_EFER, saved_efer);
++    syscalls_active = 0;
++}
++
++ulong read_cs()
++{
++    asm("mov_rax, %0" "mov_ax,cs");
++}
++
++ulong read_ss()
++{
++    asm("mov_rax, %0" "mov_ax,ss");
++}
++
+@@ -448,7 +626 @@ void _entry_syscall(long syscall, long a
+-        int rval;
+-        __uefi_1(prev_tpl, _system->boot_services->restore_tpl);
+-        set_cr3(uefi_page_table);
+-        rval = process_syscall(arg1, arg2, arg3, arg4, arg5, arg6);
+-        set_cr3(page_table);
+-        __uefi_1(TPL_HIGH_LEVEL, _system->boot_services->raise_tpl);
+-        return rval;
++        return process_syscall(arg1, arg2, arg3, arg4, arg5, arg6);
+@@ -462 +634,2 @@ void entry_syscall()
+-    /* Fix SS register */
++    /* IF is off here thanks to FMASK. put the firmware's SS back before
++     * sti, old IF is in r11 */
+@@ -464 +637 @@ void entry_syscall()
+-        "mov_rax, %0x30"
++        "mov_rax,[rip+DWORD] %GLOBAL_firmware_ss"
+@@ -466,0 +640,4 @@ void entry_syscall()
++        "test_r11d, %512"
++        "je %_syscall_if_ready"
++        "sti"
++        ":_syscall_if_ready"
+@@ -509,3 +685,0 @@ int main(int argc, char** argv, char** e
+-    uefi_page_table = get_cr3();
+-    page_table = uefi_page_table;
+-
+@@ -519,2 +693,2 @@ int main(int argc, char** argv, char** e
+-    FILE* file_in = fopen(argv[1], "r");
+-    if (file_in == NULL) {
++    int file_in = open(argv[1], O_RDONLY, 0);
++    if (file_in == -1) {
+@@ -547 +721,2 @@ int main(int argc, char** argv, char** e
+-    prev_tpl = __uefi_1(TPL_HIGH_LEVEL, _system->boot_services->raise_tpl);
++    /* we're on the firmware's page tables, so don't raise the TPL or
++     * its interrupts and events stop */
+@@ -549,10 +723,0 @@ int main(int argc, char** argv, char** e
+-
+-    ulong msr_efer = rdmsrl(MSR_EFER);
+-    msr_efer |= 1; /* Enable syscalls */
+-
+-    ulong msr_star = rdmsrl(MSR_STAR);
+-    msr_star |= 0x38 << 32;
+-    wrmsrl(MSR_STAR, msr_star);
+-    wrmsrl(MSR_EFER, msr_efer);
+-    wrmsrl(MSR_LSTAR, entry_syscall);
+-
+@@ -559,0 +725,11 @@ int main(int argc, char** argv, char** e
++    firmware_ss = read_ss();
++    saved_fmask = rdmsrl(MSR_FMASK);
++    saved_star = rdmsrl(MSR_STAR);
++    saved_lstar = rdmsrl(MSR_LSTAR);
++    saved_efer = rdmsrl(MSR_EFER);
++    ulong star = saved_star & ~(65535 << 32);
++    wrmsrl(MSR_FMASK, saved_fmask | FLAGS_IF);
++    wrmsrl(MSR_STAR, star | (read_cs() << 32));
++    wrmsrl(MSR_LSTAR, entry_syscall);
++    wrmsrl(MSR_EFER, saved_efer | 1);
++    syscalls_active = 1;
+@@ -561,0 +738 @@ int main(int argc, char** argv, char** e
++    restore_syscalls();

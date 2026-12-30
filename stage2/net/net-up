@@ -1,0 +1,32 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# net-up [iface]
+load-drivers
+ip link set lo up
+
+try() {
+    ip link set $1 up || return 1
+    for ((i = 0; ; i++)); do
+        [ "$(cat /sys/class/net/$1/carrier 2>/dev/null)" != 1 ] || break
+        [ $i -lt 8 ] || return 1
+        sleep 1
+    done
+    pkill -f "udhcpc -i $1 " 2>/dev/null
+    busybox udhcpc -i $1 -n -S -t 6 || return 1
+    # tls breaks if the clock is off
+    timeout 15 busybox ntpd -n -q -p pool.ntp.org >/dev/null 2>&1 ||
+        echo "Could not set the clock from the network; it says $(date)."
+    echo "$1 is up: $(ip -4 addr show dev $1 | sed -n 's/.*inet \([^ ]*\).*/\1/p')"
+}
+
+if [ -n "$1" ]; then
+    try $1 && exit 0
+    echo "$1 has no link, or got no address." >&2; exit 1
+fi
+for d in $(ls /sys/class/net); do
+    [ -e /sys/class/net/$d/device ] && [ ! -e /sys/class/net/$d/phy80211 ] || continue
+    try $d && exit 0
+done
+[ ! -e /etc/wpa_supplicant.conf ] || exec wifi-up --saved
+echo "No wired or USB link gave an address. For Wi-Fi, run wifi-up." >&2
+exit 1

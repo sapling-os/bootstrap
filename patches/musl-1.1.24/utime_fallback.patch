@@ -1,0 +1,16 @@
+Linux 2.4 has neither utimensat, futimesat nor (on i386) utimes.
+
+--- a/src/stat/utimensat.c
++++ b/src/stat/utimensat.c
+@@ -55,6 +55,11 @@
+ 	r = __syscall(SYS_futimesat, fd, path, tv);
+ 	if (r != -ENOSYS || fd != AT_FDCWD) return __syscall_ret(r);
+ 	r = __syscall(SYS_utimes, path, tv);
++#ifdef SYS_utime
++	/* i386 2.4 only has plain utime */
++	if (r != -ENOSYS) return __syscall_ret(r);
++	r = __syscall(SYS_utime, path, tv ? ((long[]){tv[0], tv[2]}) : 0);
++#endif
+ #endif
+ 	return __syscall_ret(r);
+ }

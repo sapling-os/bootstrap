@@ -1,0 +1,80 @@
+/* from configure */
+#define HAVE_ALLOCA 1
+#define HAVE_ALLOCA_H 1
+#define HAVE_BCOPY 1
+#define HAVE_BZERO 1
+#define HAVE_ERRNO_H 1
+#define HAVE_FCHMOD 1
+#define HAVE_FEOF_UNLOCKED 1
+#define HAVE_FGETS_UNLOCKED 1
+#define HAVE_GETCWD 1
+#define HAVE_GETEGID 1
+#define HAVE_GETEUID 1
+#define HAVE_GETGID 1
+#define HAVE_GETPAGESIZE 1
+#define HAVE_GETUID 1
+#define HAVE_ICONV 1
+#define HAVE_INTTYPES_H 1
+#define HAVE_ISASCII 1
+#define HAVE_ISATTY 1
+#define HAVE_ISBLANK 1
+#define HAVE_LANGINFO_CODESET 1
+#define HAVE_LC_MESSAGES 1
+#define HAVE_LIMITS_H 1
+#define HAVE_LOCALE_H 1
+#define HAVE_MALLOC_H 1
+#define HAVE_MBRTOWC 1
+#define HAVE_MBSTATE_T 1
+#define HAVE_MEMCHR 1
+#define HAVE_MEMCMP 1
+#define HAVE_MEMCPY 1
+#define HAVE_MEMMOVE 1
+#define HAVE_MEMORY_H 1
+#define HAVE_MEMPCPY 1
+#define HAVE_MEMSET 1
+#define HAVE_MKSTEMP 1
+#define HAVE_MMAP 1
+#define HAVE_MUNMAP 1
+#define HAVE_NL_TYPES_H 1
+#define HAVE_POPEN 1
+#define HAVE_PUTENV 1
+#define HAVE_SETENV 1
+#define HAVE_SETLOCALE 1
+#define HAVE_STDARG_H 1
+#define HAVE_STDDEF_H 1
+#define HAVE_STDINT_H 1
+#define HAVE_STDLIB_H 1
+#define HAVE_STPCPY 1
+#define HAVE_STRCASECMP 1
+#define HAVE_STRCHR 1
+#define HAVE_STRDUP 1
+#define HAVE_STRERROR 1
+#define HAVE_STRINGS_H 1
+#define HAVE_STRING_H 1
+#define HAVE_STRTOUL 1
+#define HAVE_STRVERSCMP 1
+#define HAVE_SYS_FILE_H 1
+#define HAVE_SYS_PARAM_H 1
+#define HAVE_SYS_STAT_H 1
+#define HAVE_SYS_TYPES_H 1
+#define HAVE_TSEARCH 1
+#define HAVE_UNISTD_H 1
+#define HAVE_VPRINTF 1
+#define HAVE_WCHAR_H 1
+#define HAVE_WCRTOMB 1
+#define HAVE_WCSCOLL 1
+#define HAVE_WCTYPE_H 1
+#define ICONV_CONST
+#define PACKAGE "sed"
+#define PACKAGE_BUGREPORT "bonzini@gnu.org"
+#define PACKAGE_NAME "sed"
+#define PACKAGE_STRING "sed 4.0.9"
+#define PACKAGE_TARNAME "sed"
+#define PACKAGE_VERSION "4.0.9"
+#define SED_FEATURE_VERSION "4.0"
+#define STDC_HEADERS 1
+#define VERSION "4.0.9"
+#ifndef _GNU_SOURCE
+# define _GNU_SOURCE 1
+#endif
+

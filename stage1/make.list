@@ -1,0 +1,4 @@
+getopt.c getopt1.c ar.c arscan.c commands.c default.c dir.c expand.c file.c
+function.c implicit.c job.c main.c misc.c read.c remake.c rule.c signame.c
+strcache.c variable.c version.c vpath.c hash.c remote-stub.c getloadavg.c
+glob/fnmatch.c glob/glob.c

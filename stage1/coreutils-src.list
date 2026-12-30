@@ -1,0 +1,15 @@
+src/chgrp.c src/chown-core.c src/chown.c src/chmod.c src/cp.c src/copy.c
+src/cp-hash.c src/dd.c src/dircolors.c src/du.c src/install.c src/link.c
+src/ln.c src/ls.c src/ls-dir.c src/ls-vdir.c src/ls-ls.c src/mkdir.c
+src/mkfifo.c src/mknod.c src/mv.c src/remove.c src/readlink.c src/rm.c
+src/rmdir.c src/shred.c src/stat.c src/sync.c src/touch.c src/unlink.c
+src/cat.c src/cksum.c src/comm.c src/csplit.c src/cut.c src/expand.c src/fmt.c
+src/fold.c src/head.c src/join.c src/md5sum.c src/md5.c src/nl.c src/od.c
+src/paste.c src/pr.c src/ptx.c src/sha1sum.c src/sort.c src/split.c src/sum.c
+src/tac.c src/tail.c src/tr.c src/tsort.c src/unexpand.c src/uniq.c src/wc.c
+src/basename.c src/date.c src/dirname.c src/echo.c src/env.c src/expr.c
+src/factor.c src/false.c src/hostname.c src/id.c src/kill.c src/logname.c
+src/pathchk.c src/printenv.c src/printf.c src/pwd.c src/seq.c src/sleep.c
+src/test.c src/true.c src/tty.c src/whoami.c src/yes.c src/uname.c
+src/chroot.c src/hostid.c src/nice.c src/pinky.c src/users.c src/who.c
+src/uptime.c src/stty.c src/df.c src/su.c

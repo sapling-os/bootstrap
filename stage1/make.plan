@@ -1,0 +1,7 @@
+log Building make 3.82
+mkdir /mnt/root/bootstrap/build/make
+cd /mnt/esp/sources/make-3.82
+each /mnt/esp/stage1/make.list /mnt/root/bootstrap/bin/tcc -DHAVE_CONFIG_H -I. -Iglob -c @1 -o /mnt/root/bootstrap/build/make/@2
+cd /mnt/root/bootstrap/build/make
+runlog /mnt/root/bootstrap/bin/tcc -static @/mnt/root/bootstrap/build/objects -o /mnt/root/bootstrap/bin/make
+run /mnt/root/bootstrap/bin/make --version

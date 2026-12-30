@@ -1,0 +1,67 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# wifi-up [ssid | --saved]
+C=/etc/wpa_supplicant.conf
+load-drivers
+for ((i = 0; i < 10; i++)); do
+    d=$(ls -d /sys/class/net/*/phy80211 2>/dev/null | head -n 1 | cut -d/ -f5)
+    [ -z "$d" ] || break
+    sleep 1
+done
+if [ -z "$d" ]; then
+    echo "No Wi-Fi device is working. The kernel said:" >&2
+    dmesg | grep -iE 'firmware|wifi|wlan|80211' | tail -n 8 >&2
+    [ -e /lib/firmware/WHENCE ] ||
+        echo "Most cards need firmware: write the USB with --include-kernel-blobs." >&2
+    exit 1
+fi
+rfkill unblock wifi
+ip link set $d up || { echo "Is the Wi-Fi switch or key turned off?" >&2; exit 1; }
+
+ssid=$1
+if [ "$ssid" = --saved ]; then
+    [ -e $C ] || { echo "No network is saved." >&2; exit 1; }
+else
+    if [ -z "$ssid" ]; then
+        echo "Looking for networks..."
+        for ((i = 0; i < 5; i++)); do
+            mapfile -t found < <(iw dev $d scan 2>/dev/null |
+                sed -n 's/^\tsignal: \(-*[0-9]*\).*/\1/p;s/^\tSSID: \(..*\)/S\1/p' |
+                awk '/^S/ { print s "\t" substr($0, 2); next } { s = $0 }' |
+                sort -rn | cut -f2 | awk '!seen[$0]++')
+            [ ${#found[@]} = 0 ] || break
+            sleep 2
+        done
+        [ ${#found[@]} != 0 ] || { echo "No networks in range." >&2; exit 1; }
+        PS3="Network number: "
+        select ssid in "${found[@]}"; do [ -z "$ssid" ] || break; done
+        [ -n "$ssid" ] || exit 1
+    fi
+    read -r -s -p "Password for $ssid (empty for an open network): " pass; echo
+    # iw prints odd chars as \xNN
+    hex=$(printf '%b' "$ssid" | od -An -v -tx1 | tr -d ' \n')
+    # has the password in it
+    rm -f $C.new; (umask 077; : >$C.new)
+    {
+        printf 'ctrl_interface=/run/wpa_supplicant\nupdate_config=0\nsae_pwe=2\n'
+        printf 'network={\n    ssid=%s\n    scan_ssid=1\n' "$hex"
+        if [ -n "$pass" ]; then
+            printf '    key_mgmt=WPA-PSK WPA-PSK-SHA256 SAE\n    ieee80211w=1\n'
+            printf '    psk="%s"\n' "$pass"
+        else
+            printf '    key_mgmt=NONE\n'
+        fi
+        echo '}'
+    } >$C.new && mv $C.new $C
+fi
+
+pkill -x wpa_supplicant 2>/dev/null; sleep 1
+wpa_supplicant -B -i $d -c $C >/run/wifi.log 2>&1 || { cat /run/wifi.log >&2; exit 1; }
+for ((i = 0; i < 30; i++)); do
+    wpa_cli -p /run/wpa_supplicant -i $d status 2>/dev/null |
+        grep -x wpa_state=COMPLETED >/dev/null && exec net-up $d
+    sleep 1
+done
+echo "Could not join the network. Is the password right?" >&2
+pkill -x wpa_supplicant
+exit 1

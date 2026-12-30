@@ -1,0 +1,63 @@
+log Building coreutils 5.0
+mkdir /mnt/root/bootstrap/build/coreutils
+cd /mnt/root/bootstrap/src
+runlog /mnt/esp/root/bin/unbz2-i386 --file /mnt/esp/sources/archives/coreutils-5.0.tar.bz2 --output /mnt/root/bootstrap/src/coreutils-5.0.tar
+runlog /mnt/esp/root/bin/untar-i386 --file /mnt/root/bootstrap/src/coreutils-5.0.tar
+run /mnt/esp/root/bin/rm-i386 /mnt/root/bootstrap/src/coreutils-5.0.tar
+cd /mnt/root/bootstrap/src/coreutils-5.0
+runlog /mnt/esp/root/bin/cp-i386 /mnt/esp/stage1/coreutils-config.h config.h
+runlog /mnt/esp/root/bin/cp-i386 lib/fnmatch_.h lib/fnmatch.h
+runlog /mnt/esp/root/bin/cp-i386 lib/ftw_.h lib/ftw.h
+each /mnt/esp/stage1/coreutils-lib.list /mnt/root/bootstrap/bin/tcc -DHAVE_CONFIG_H '-DLIBDIR="/mnt/root/bootstrap/lib"' '-DLOCALEDIR="/nonexistent"' '-DSHAREDIR="/mnt/root/bootstrap/share"' -I. -Ilib -Isrc -c @1 -o /mnt/root/bootstrap/build/coreutils/@2
+cd /mnt/root/bootstrap/build/coreutils
+runlog /mnt/root/bootstrap/bin/tcc -ar rc libfetish.a @/mnt/root/bootstrap/build/objects
+cd /mnt/root/bootstrap/src/coreutils-5.0
+each /mnt/esp/stage1/coreutils-src.list /mnt/root/bootstrap/bin/tcc -DHAVE_CONFIG_H '-DLIBDIR="/mnt/root/bootstrap/lib"' '-DLOCALEDIR="/nonexistent"' '-DSHAREDIR="/mnt/root/bootstrap/share"' -I. -Ilib -Isrc -c @1 -o /mnt/root/bootstrap/build/coreutils/@2
+cd /mnt/root/bootstrap/build/coreutils
+each /mnt/esp/stage1/coreutils-progs.list /mnt/root/bootstrap/bin/tcc -o /mnt/root/bootstrap/bin/@1 src_@1.o libfetish.a
+runlog /mnt/root/bootstrap/bin/tcc -o /mnt/root/bootstrap/bin/chgrp src_chgrp.o src_chown-core.o libfetish.a
+runlog /mnt/root/bootstrap/bin/tcc -o /mnt/root/bootstrap/bin/chown src_chown.o src_chown-core.o libfetish.a
+runlog /mnt/root/bootstrap/bin/tcc -o /mnt/root/bootstrap/bin/cp src_cp.o src_copy.o src_cp-hash.o libfetish.a
+runlog /mnt/root/bootstrap/bin/tcc -o /mnt/root/bootstrap/bin/install src_install.o src_copy.o src_cp-hash.o libfetish.a
+runlog /mnt/root/bootstrap/bin/tcc -o /mnt/root/bootstrap/bin/dir src_ls.o src_ls-dir.o libfetish.a
+runlog /mnt/root/bootstrap/bin/tcc -o /mnt/root/bootstrap/bin/vdir src_ls.o src_ls-vdir.o libfetish.a
+runlog /mnt/root/bootstrap/bin/tcc -o /mnt/root/bootstrap/bin/ls src_ls.o src_ls-ls.o libfetish.a
+runlog /mnt/root/bootstrap/bin/tcc -o /mnt/root/bootstrap/bin/mv src_mv.o src_copy.o src_cp-hash.o src_remove.o libfetish.a
+runlog /mnt/root/bootstrap/bin/tcc -o /mnt/root/bootstrap/bin/rm src_rm.o src_remove.o libfetish.a
+runlog /mnt/root/bootstrap/bin/tcc -o /mnt/root/bootstrap/bin/md5sum src_md5sum.o src_md5.o libfetish.a
+runlog /mnt/root/bootstrap/bin/tcc -o /mnt/root/bootstrap/bin/sha1sum src_md5sum.o src_sha1sum.o libfetish.a
+symlink test /mnt/root/bootstrap/bin/[
+
+log Building sed 4.0.9
+mkdir /mnt/root/bootstrap/build/sed
+cd /mnt/root/bootstrap/src
+runlog /mnt/esp/root/bin/ungz-i386 --file /mnt/esp/sources/archives/sed-4.0.9.tar.gz --output /mnt/root/bootstrap/src/sed-4.0.9.tar
+runlog /mnt/esp/root/bin/untar-i386 --file /mnt/root/bootstrap/src/sed-4.0.9.tar
+run /mnt/esp/root/bin/rm-i386 /mnt/root/bootstrap/src/sed-4.0.9.tar
+cd /mnt/root/bootstrap/src/sed-4.0.9
+runlog /mnt/esp/root/bin/cp-i386 /mnt/esp/stage1/sed-config.h config.h
+runlog /mnt/esp/root/bin/cp-i386 lib/regex_.h lib/regex.h
+each /mnt/esp/stage1/sed.list /mnt/root/bootstrap/bin/tcc -DHAVE_CONFIG_H '-DLOCALEDIR="/nonexistent"' -I. -Ilib -c @1 -o /mnt/root/bootstrap/build/sed/@2
+cd /mnt/root/bootstrap/build/sed
+runlog /mnt/root/bootstrap/bin/tcc -o /mnt/root/bootstrap/bin/sed @/mnt/root/bootstrap/build/objects
+
+log Building grep 2.4
+mkdir /mnt/root/bootstrap/build/grep
+cd /mnt/root/bootstrap/src
+runlog /mnt/esp/root/bin/ungz-i386 --file /mnt/esp/sources/archives/grep-2.4.tar.gz --output /mnt/root/bootstrap/src/grep-2.4.tar
+runlog /mnt/esp/root/bin/untar-i386 --file /mnt/root/bootstrap/src/grep-2.4.tar
+run /mnt/esp/root/bin/rm-i386 /mnt/root/bootstrap/src/grep-2.4.tar
+cd /mnt/root/bootstrap/src/grep-2.4
+runlog /mnt/esp/root/bin/cp-i386 /mnt/esp/stage1/grep-config.h config.h
+runlog /mnt/esp/root/bin/cp-i386 intl/libgettext.h intl/libintl.h
+each /mnt/esp/stage1/grep.list /mnt/root/bootstrap/bin/tcc -DHAVE_CONFIG_H '-DLOCALEDIR="/nonexistent"' -I. -Isrc -Iintl -c @1 -o /mnt/root/bootstrap/build/grep/@2
+cd /mnt/root/bootstrap/build/grep
+runlog /mnt/root/bootstrap/bin/tcc -o /mnt/root/bootstrap/bin/grep @/mnt/root/bootstrap/build/objects
+cd /mnt/root/bootstrap/src/grep-2.4
+runlog /mnt/root/bootstrap/bin/tcc -DHAVE_CONFIG_H '-DLOCALEDIR="/nonexistent"' -I. -Isrc -Iintl -c src/egrepmat.c -o /mnt/root/bootstrap/build/grep/src_egrepmat.o
+cd /mnt/root/bootstrap/build/grep
+runlog /mnt/root/bootstrap/bin/tcc -o /mnt/root/bootstrap/bin/egrep src_grep.o src_dfa.o src_kwset.o src_obstack.o src_regex.o src_savedir.o src_getopt.o src_getopt1.o src_search.o src_egrepmat.o
+cd /mnt/root/bootstrap/src/grep-2.4
+runlog /mnt/root/bootstrap/bin/tcc -DHAVE_CONFIG_H '-DLOCALEDIR="/nonexistent"' -I. -Isrc -Iintl -c src/fgrepmat.c -o /mnt/root/bootstrap/build/grep/src_fgrepmat.o
+cd /mnt/root/bootstrap/build/grep
+runlog /mnt/root/bootstrap/bin/tcc -o /mnt/root/bootstrap/bin/fgrep src_grep.o src_dfa.o src_kwset.o src_obstack.o src_regex.o src_savedir.o src_getopt.o src_getopt1.o src_search.o src_fgrepmat.o

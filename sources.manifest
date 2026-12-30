@@ -1,0 +1,121 @@
+# tab separated:
+#   name	version	url	sha256	archive	dest	strip
+#
+# dest: dir in build/src, - = don't unpack
+# strip: like tar --strip-components
+
+linux-2.4-uefi	d88bc05f9ffe473db20d8e3bdd100b96152cc64c	https://github.com/sapling-os/linux-2.4-uefi/archive/d88bc05f9ffe473db20d8e3bdd100b96152cc64c.tar.gz	be0eab2d2f234bdb271149aa038450f2a58194902f74d87ee090c01ebcf40201	linux-2.4-uefi-d88bc05f9ffe.tar.gz	linux-2.4-uefi	1
+budboot	e5aa279345231d23f9063df8158c15ff443417f4	https://github.com/sapling-os/budboot/archive/e5aa279345231d23f9063df8158c15ff443417f4.tar.gz	8d2273b64a6a1a700d9ceac3cd1badfacf9c26f1d30e8fde770c8d207b23dc4f	budboot-e5aa27934523.tar.gz	budboot	1
+graft	e4750140173c989c3f842128b3005c53810a7058	https://github.com/sapling-os/graft/archive/e4750140173c989c3f842128b3005c53810a7058.tar.gz	51c3ee17557d10f5ab360eee28fafb52e1baed61b45faab49945c4547b91c310	graft-e4750140173c.tar.gz	graft	1
+graft-recipes	d28e5056069da1d218b82c88fdbd133ba34d87ed	https://github.com/sapling-os/graft-recipes/archive/d28e5056069da1d218b82c88fdbd133ba34d87ed.tar.gz	2ae850beaf8ec0a9becc32d41e819a3c0cdd7d793acc7e90dc8ce8f9816c524d	graft-recipes-d28e5056069d.tar.gz	graft-recipes	1
+
+# stage0
+stage0-uefi	8a3c3b6b009fe53fea8b847e8dc667e390164e59	https://codeberg.org/stikonas/stage0-uefi/archive/8a3c3b6b009fe53fea8b847e8dc667e390164e59.tar.gz	4df70d8bffd0a826ba6088d585ffdfae6d70074a8a01b6c9730172d31259a9d2	stage0-uefi.tar.gz	stage0-uefi	1
+tinycc	bb3a5029420c79220b7794ae45b728274661d752	https://gitlab.com/janneke/tinycc/-/archive/bb3a5029420c79220b7794ae45b728274661d752/tinycc-bb3a5029420c79220b7794ae45b728274661d752.tar.gz	b237455473a8deb8f3642bdbc244793abeac5a5c458c9e848e1755a028849485	tinycc.tar.gz	tinycc	1
+pnut	abc34a5207b1373d0a4e3dcb3d3d6df6e22ae23d	https://github.com/udem-dlteam/pnut/archive/abc34a5207b1373d0a4e3dcb3d3d6df6e22ae23d.tar.gz	e3f4e932b7b8ade44ffdd551c00a46747c16f7c203e884f7a8271d5478d444ea	pnut.tar.gz	pnut	1
+linux-2.4.26	2.4.26	https://cdn.kernel.org/pub/linux/kernel/v2.4/linux-2.4.26.tar.bz2	dab39fb4431c1c6852b4197300b729c5d674906e71ebfada6fe9541fd452ec81	linux-2.4.26.tar.bz2	linux-2.4.26	1
+
+# stage0-uefi submodules
+stage0-uefi-M2libc	68a23cfd05d5a355ba7a30c770d684cbe86fcc4e	https://github.com/oriansj/M2libc/archive/68a23cfd05d5a355ba7a30c770d684cbe86fcc4e.tar.gz	0c31bb2bab10283ce7f5fdac75819f42ebe92f1aea75b0b4281f0b1cd76200ec	sub-M2libc.tar.gz	stage0-uefi/M2libc	1
+stage0-uefi-M2-Planet	bd2fe4b0659fd0ad3f476a5ad0ef801bd134665d	https://github.com/oriansj/M2-Planet/archive/bd2fe4b0659fd0ad3f476a5ad0ef801bd134665d.tar.gz	22f938f979db691cceb1a5a9047b96cc1a4cab48bf1ddf0e07cc1a7b9b3661eb	sub-M2-Planet.tar.gz	stage0-uefi/M2-Planet	1
+stage0-uefi-mescc-tools	5adfbf3364261a77109878a56b100aeeb6ef9ac4	https://github.com/oriansj/mescc-tools/archive/5adfbf3364261a77109878a56b100aeeb6ef9ac4.tar.gz	023a6ffb3c42cf2e3b390bfce0248d7188885945a0a7ec17e4204682676315ec	sub-mescc-tools.tar.gz	stage0-uefi/mescc-tools	1
+stage0-uefi-M2-Mesoplanet	4b011a85da73a7c97212468d41f17e806ba99547	https://github.com/oriansj/M2-Mesoplanet/archive/4b011a85da73a7c97212468d41f17e806ba99547.tar.gz	3a6909d5f8b81c43e86815f121384b03ed7ce219fc53ebe56a69a9aa609540db	sub-M2-Mesoplanet.tar.gz	stage0-uefi/M2-Mesoplanet	1
+stage0-uefi-mescc-tools-extra	a151c245e512076971a3c85bb1502cf92cfa83b6	https://github.com/oriansj/mescc-tools-extra/archive/a151c245e512076971a3c85bb1502cf92cfa83b6.tar.gz	03c33bbccbb1a53ef592be23a147ce93aa2330bbf0128d859b03c1e16c4335db	sub-mescc-tools-extra.tar.gz	stage0-uefi/mescc-tools-extra	1
+stage0-uefi-bootstrap-seeds	cedec6b8066d1db229b6c77d42d120a23c6980ed	https://github.com/oriansj/bootstrap-seeds/archive/cedec6b8066d1db229b6c77d42d120a23c6980ed.tar.gz	257cf7d7b7b1e9440e7b3f843b223db21e059545e37392bfa27662acc5ea843f	sub-bootstrap-seeds.tar.gz	stage0-uefi/bootstrap-seeds	1
+
+# stage1 i386 userland
+musl-1.1.24	1.1.24	https://musl.libc.org/releases/musl-1.1.24.tar.gz	1370c9a812b2cf2a7d92802510cca0058cc37e66a7bedd70051f0a34015022a3	musl-1.1.24.tar.gz	musl-1.1.24	1
+make-3.82	3.82	https://ftp.gnu.org/gnu/make/make-3.82.tar.bz2	e2c1a73f179c40c71e2fe8abf8a8a0688b8499538512984da4a76958d0402966	make-3.82.tar.bz2	make-3.82	1
+bash-2.05b	2.05b	https://ftp.gnu.org/gnu/bash/bash-2.05b.tar.gz	ba03d412998cc54bd0b0f2d6c32100967d3137098affdc2d32e6e7c11b163fe4	bash-2.05b.tar.gz	-	1
+coreutils-5.0	5.0	https://ftp.gnu.org/gnu/coreutils/coreutils-5.0.tar.bz2	c25b36b8af6e0ad2a875daf4d6196bd0df28a62be7dd252e5f99a4d5d7288d95	coreutils-5.0.tar.bz2	-	1
+sed-4.0.9	4.0.9	https://ftp.gnu.org/gnu/sed/sed-4.0.9.tar.gz	c365874794187f8444e5d22998cd5888ffa47f36def4b77517a808dec27c0600	sed-4.0.9.tar.gz	-	1
+grep-2.4	2.4	https://ftp.gnu.org/gnu/grep/grep-2.4.tar.gz	a32032bab36208509466654df12f507600dfe0313feebbcd218c32a70bf72a16	grep-2.4.tar.gz	-	1
+gawk-3.0.4	3.0.4	https://ftp.gnu.org/gnu/gawk/gawk-3.0.4.tar.gz	5cc35def1ff4375a8b9a98c2ff79e95e80987d24f0d42fdbb7b7039b3ddb3fb0	gawk-3.0.4.tar.gz	-	1
+tar-1.12	1.12	https://ftp.gnu.org/gnu/tar/tar-1.12.tar.gz	c6c37e888b136ccefab903c51149f4b7bd659d69d4aea21245f61053a57aa60a	tar-1.12.tar.gz	-	1
+gzip-1.2.4	1.2.4	https://ftp.gnu.org/gnu/gzip/gzip-1.2.4.tar.gz	1ca41818a23c9c59ef1d5e1d00c0d5eaa2285d931c0fb059637d7c0cc02ad967	gzip-1.2.4.tar.gz	-	1
+patch-2.5.9	2.5.9	https://ftp.gnu.org/gnu/patch/patch-2.5.9.tar.gz	ecb5c6469d732bcf01d6ec1afe9e64f1668caba5bfdb103c28d7f537ba3cdb8a	patch-2.5.9.tar.gz	-	1
+diffutils-2.7	2.7	https://ftp.gnu.org/gnu/diffutils/diffutils-2.7.tar.gz	d5f2489c4056a31528e3ada4adacc23d498532b0af1a980f2f76158162b139d6	diffutils-2.7.tar.gz	-	1
+
+# stage1 toolchain
+binutils-2.30	2.30	https://ftp.gnu.org/gnu/binutils/binutils-2.30.tar.xz	6e46b8aeae2f727a36f0bd9505e405768a72218f1796f0d09757d45209871ae6	binutils-2.30.tar.xz	-	1
+gcc-core-4.0.4	4.0.4	https://ftp.gnu.org/gnu/gcc/gcc-4.0.4/gcc-core-4.0.4.tar.bz2	e9bf58c761a4f988311aef6b41f12fd5c7e51d09477468fb73826aecc1be32e7	gcc-core-4.0.4.tar.bz2	-	1
+
+# x86_64 cross toolchain, stage2 kernel
+xz-5.2.5	5.2.5	https://downloads.sourceforge.net/project/lzmautils/xz-5.2.5.tar.gz	f6f4910fd033078738bd82bfba4f49219d03b17eb0794eb91efbae419f4aba10	xz-5.2.5.tar.gz	-	1
+tar-1.15.1	1.15.1	https://ftp.gnu.org/gnu/tar/tar-1.15.1.tar.bz2	cc9a67d0bcdd6fd9f454893537799f98a4fd96e49e693e5b75b0604b9e3d2267	tar-1.15.1.tar.bz2	-	1
+findutils-4.2.33	4.2.33	https://ftp.gnu.org/gnu/findutils/findutils-4.2.33.tar.gz	813cd9405aceec5cfecbe96400d01e90ddad7b512d3034487176ce5258ab0f78	findutils-4.2.33.tar.gz	-	1
+sed-4.2.2	4.2.2	https://ftp.gnu.org/gnu/sed/sed-4.2.2.tar.bz2	f048d1838da284c8bc9753e4506b85a1e0cc1ea8999d36f6995bcb9460cddbd7	sed-4.2.2.tar.bz2	-	1
+gawk-3.1.8	3.1.8	https://ftp.gnu.org/gnu/gawk/gawk-3.1.8.tar.bz2	5dbc7b2c4c328711337c2aacd09a122c7313122262e3ff034590f014067412b4	gawk-3.1.8.tar.bz2	-	1
+m4-1.4.7	1.4.7	https://ftp.gnu.org/gnu/m4/m4-1.4.7.tar.bz2	a88f3ddaa7c89cf4c34284385be41ca85e9135369c333fdfa232f3bf48223213	m4-1.4.7.tar.bz2	-	1
+bison-2.3	2.3	https://ftp.gnu.org/gnu/bison/bison-2.3.tar.bz2	b10d7e9e354be72aee4e4911cf19dd27b5c527d4e7200857365b5fcdeea0dffb	bison-2.3.tar.bz2	-	1
+flex-2.6.4	2.6.4	https://github.com/westes/flex/releases/download/v2.6.4/flex-2.6.4.tar.gz	e87aae032bf07c26f85ac0ed3250998c37621d95f8bd748b31f15b33c45ee995	flex-2.6.4.tar.gz	-	1
+bc-1.06	1.06	https://ftp.gnu.org/gnu/bc/bc-1.06.tar.gz	4ef6d9f17c3c0d92d8798e35666175ecd3d8efac4009d6457b5c99cea72c0e33	bc-1.06.tar.gz	-	1
+gcc-4.7.4	4.7.4	https://ftp.gnu.org/gnu/gcc/gcc-4.7.4/gcc-4.7.4.tar.bz2	92e61c6dc3a0a449e62d72a38185fda550168a86702dea07125ebd3ec3996282	gcc-4.7.4.tar.bz2	-	1
+gmp-4.3.2	4.3.2	https://ftp.gnu.org/gnu/gmp/gmp-4.3.2.tar.bz2	936162c0312886c21581002b79932829aa048cfaf9937c6265aeaa14f1cd1775	gmp-4.3.2.tar.bz2	-	1
+mpfr-2.4.2	2.4.2	https://ftp.gnu.org/gnu/mpfr/mpfr-2.4.2.tar.bz2	c7e75a08a8d49d2082e4caee1591a05d11b9d5627514e678f02d66a124bcf2ba	mpfr-2.4.2.tar.bz2	-	1
+mpc-0.8.1	0.8.1	https://gcc.gnu.org/pub/gcc/infrastructure/mpc-0.8.1.tar.gz	e664603757251fd8a352848276497a4c79b7f8b21fd8aedd5cc0598a38fee3e4	mpc-0.8.1.tar.gz	-	1
+glibc-2.17	2.17	https://ftp.gnu.org/gnu/glibc/glibc-2.17.tar.xz	6914e337401e0e0ade23694e1b2c52a5f09e4eda3270c67e7c3ba93a89b5b23e	glibc-2.17.tar.xz	-	1
+linux-4.19.325	4.19.325	https://cdn.kernel.org/pub/linux/kernel/v4.x/linux-4.19.325.tar.xz	607bed7de5cda31a443df4c8a78dbe5e8a9ad31afde2a4d28fe99ab4730e8de1	linux-4.19.325.tar.xz	-	1
+
+# stage2 seed userland, cross built in stage1
+make-4.3	4.3	https://ftp.gnu.org/gnu/make/make-4.3.tar.gz	e05fdde47c5f7ca45cb697e973894ff4f5d79e13b750ed57d7b66d8defc78e19	make-4.3.tar.gz	-	1
+bash-4.4.18	4.4.18	https://ftp.gnu.org/gnu/bash/bash-4.4.18.tar.gz	604d9eec5e4ed5fd2180ee44dd756ddca92e0b6aa4217bbab2b6227380317f23	bash-4.4.18.tar.gz	-	1
+coreutils-8.30	8.30	https://ftp.gnu.org/gnu/coreutils/coreutils-8.30.tar.xz	e831b3a86091496cdba720411f9748de81507798f6130adeaef872d206e1b057	coreutils-8.30.tar.xz	-	1
+sed-4.8	4.8	https://ftp.gnu.org/gnu/sed/sed-4.8.tar.xz	f79b0cfea71b37a8eeec8490db6c5f7ae7719c35587f21edb0617f370eeff633	sed-4.8.tar.xz	-	1
+grep-3.4	3.4	https://ftp.gnu.org/gnu/grep/grep-3.4.tar.xz	58e6751c41a7c25bfc6e9363a41786cff3ba5709cf11d5ad903cf7cce31cc3fb	grep-3.4.tar.xz	-	1
+gawk-4.2.1	4.2.1	https://ftp.gnu.org/gnu/gawk/gawk-4.2.1.tar.xz	d1119785e746d46a8209d28b2de404a57f983aa48670f4e225531d3bdc175551	gawk-4.2.1.tar.xz	-	1
+tar-1.32	1.32	https://ftp.gnu.org/gnu/tar/tar-1.32.tar.xz	d0d3ae07f103323be809bc3eac0dcc386d52c5262499fe05511ac4788af1fdd8	tar-1.32.tar.xz	-	1
+gzip-1.10	1.10	https://ftp.gnu.org/gnu/gzip/gzip-1.10.tar.xz	8425ccac99872d544d4310305f915f5ea81e04d0f437ef1a230dc9d1c819d7c0	gzip-1.10.tar.xz	-	1
+bzip2-1.0.8	1.0.8	https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz	ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269	bzip2-1.0.8.tar.gz	-	1
+diffutils-3.7	3.7	https://ftp.gnu.org/gnu/diffutils/diffutils-3.7.tar.xz	b3a7a6221c3dc916085f0d205abf6b8e1ba443d4dd965118da364a1dc1cb3a26	diffutils-3.7.tar.xz	-	1
+findutils-4.7.0	4.7.0	https://ftp.gnu.org/gnu/findutils/findutils-4.7.0.tar.xz	c5fefbdf9858f7e4feb86f036e1247a54c79fc2d8e4b7064d5aaa1f47dfa789a	findutils-4.7.0.tar.xz	-	1
+patch-2.7.6	2.7.6	https://ftp.gnu.org/gnu/patch/patch-2.7.6.tar.xz	ac610bda97abe0d9f6b7c963255a11dcb196c25e337c61f94e4778d632f1d8fd	patch-2.7.6.tar.xz	-	1
+m4-1.4.18	1.4.18	https://ftp.gnu.org/gnu/m4/m4-1.4.18.tar.xz	f2c1e86ca0a404ff281631bdc8377638992744b175afb806e25871a24a934e07	m4-1.4.18.tar.xz	-	1
+
+# stage2 native toolchain
+gcc-10.4.0	10.4.0	https://ftp.gnu.org/gnu/gcc/gcc-10.4.0/gcc-10.4.0.tar.xz	c9297d5bcd7cb43f3dfc2fed5389e948c9312fd962ef6a4ce455cff963ebe4f1	gcc-10.4.0.tar.xz	-	1
+gmp-6.1.0	6.1.0	https://gcc.gnu.org/pub/gcc/infrastructure/gmp-6.1.0.tar.bz2	498449a994efeba527885c10405993427995d3f86b8768d8cdf8d9dd7c6b73e8	gmp-6.1.0.tar.bz2	-	1
+mpfr-3.1.6	3.1.6	https://gcc.gnu.org/pub/gcc/infrastructure/mpfr-3.1.6.tar.bz2	cf4f4b2d80abb79e820e78c8077b6725bbbb4e8f41896783c899087be0e94068	mpfr-3.1.6.tar.bz2	-	1
+mpc-1.0.3	1.0.3	https://gcc.gnu.org/pub/gcc/infrastructure/mpc-1.0.3.tar.gz	617decc6ea09889fb08ede330917a00b16809b8db88c29c31bfbb49cbf88ecc3	mpc-1.0.3.tar.gz	-	1
+
+# linux 7 + everything graft and the recipes need
+zlib-1.3.2	1.3.2	https://zlib.net/fossils/zlib-1.3.2.tar.gz	bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16	zlib-1.3.2.tar.gz	-	1
+perl-5.44.0	5.44.0	https://www.cpan.org/src/5.0/perl-5.44.0.tar.xz	505cf43912e9480495c344c70260452e32aa2a73c546a026b3f100053b23ce91	perl-5.44.0.tar.xz	-	1
+bison-3.8.2	3.8.2	https://ftp.gnu.org/gnu/bison/bison-3.8.2.tar.xz	9bba0214ccf7f1079c5d59210045227bcf619519840ebfa80cd3849cff5a5bf2	bison-3.8.2.tar.xz	-	1
+bc-7.0.3	7.0.3	https://github.com/gavinhoward/bc/releases/download/7.0.3/bc-7.0.3.tar.xz	91eb74caed0ee6655b669711a4f350c25579778694df248e28363318e03c7fc4	bc-7.0.3.tar.xz	-	1
+pkgconf-3.0.5	3.0.5	https://distfiles.ariadne.space/pkgconf/pkgconf-3.0.5.tar.xz	3acd3a8a3cce65a8d620321855d92fb602e026cbe8e13ee36bdec58483b59ace	pkgconf-3.0.5.tar.xz	-	1
+Python-3.14.7	3.14.7	https://www.python.org/ftp/python/3.14.7/Python-3.14.7.tar.xz	3b48dac8fb59f62eaa67ac83c1eb12bda1b7a08406dd286e252c11a66be27f81	Python-3.14.7.tar.xz	-	1
+openssl-3.5.10	3.5.10	https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz	809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03	openssl-3.5.10.tar.gz	-	1
+elfutils-0.195	0.195	https://sourceware.org/ftp/elfutils/0.195/elfutils-0.195.tar.bz2	37629fdf7f1f3dc2818e138fca2b8094177d6c2d0f701d3bb650a561218dc026	elfutils-0.195.tar.bz2	-	1
+libcap-2.78	2.78	https://www.kernel.org/pub/linux/libs/security/linux-privs/libcap2/libcap-2.78.tar.xz	0d621e562fd932ccf67b9660fb018e468a683d7b827541df27813228c996bb11	libcap-2.78.tar.xz	-	1
+meson-1.12.0	1.12.0	https://github.com/mesonbuild/meson/releases/download/1.12.0/meson-1.12.0.tar.gz	88afe0c20e52030218924ac37d0c81c59b4b5f3ae3752c8c6d7470c7d365886c	meson-1.12.0.tar.gz	-	1
+ninja-1.13.2	1.13.2	https://github.com/ninja-build/ninja/archive/v1.13.2/ninja-1.13.2.tar.gz	974d6b2f4eeefa25625d34da3cb36bdcebe7fbce40f4c16ac0835fd1c0cbae17	ninja-1.13.2.tar.gz	-	1
+texinfo-7.3	7.3	https://ftp.gnu.org/gnu/texinfo/texinfo-7.3.tar.xz	51f74eb0f51cfa9873b85264dfdd5d46e8957ec95b88f0fb762f63d9e164c72e	texinfo-7.3.tar.xz	-	1
+e2fsprogs-1.47.4	1.47.4	https://downloads.sourceforge.net/project/e2fsprogs/e2fsprogs/v1.47.4/e2fsprogs-1.47.4.tar.gz	2cec05f39c20ee621f14926195664e66e6017190ac8e4bbdb16d86082e43c5da	e2fsprogs-1.47.4.tar.gz	-	1
+bubblewrap-0.13.1	0.13.1	https://github.com/containers/bubblewrap/releases/download/v0.13.1/bubblewrap-0.13.1.tar.xz	0e85c8702248b8dd64144f594147553650cdd0e4c951690345faace79c217c4d	bubblewrap-0.13.1.tar.xz	-	1
+curl-8.24.0	8.24.0	https://curl.se/download/curl-8.24.0.tar.xz	fc2186817a3966cc99567da5d7284bcd5ed0538d654a634f666ebeeeebe4b174	curl-8.24.0.tar.xz	-	1
+git-2.98.0	2.98.0	https://www.kernel.org/pub/software/scm/git/git-2.98.0.tar.xz	e47d8a27b093a7f1c3bb7dd0b11af9a9f187b14b62349033f45e7e3c7ad15725	git-2.98.0.tar.xz	-	1
+busybox-1.38.0	1.38.0	https://busybox.net/downloads/busybox-1.38.0.tar.bz2	34f9ea6ff8636f2c9241153b9114eefa9e65674a45318ae1ef95bb5f31c53bb2	busybox-1.38.0.tar.bz2	-	1
+dosfstools-4.2	4.2	https://github.com/dosfstools/dosfstools/releases/download/v4.2/dosfstools-4.2.tar.gz	64926eebf90092dca21b14259a5301b7b98e7b1943e8a201c7d726084809b527	dosfstools-4.2.tar.gz	-	1
+gnupg-2.5.25	2.5.25	https://gnupg.org/ftp/gcrypt/gnupg/gnupg-2.5.25.tar.bz2	cb92f9dd4815d2206682a0eb93e9dec884cf9bcead374ae6a7ca91df9f250091	gnupg-2.5.25.tar.bz2	-	1
+libgpg-error-1.62	1.62	https://gnupg.org/ftp/gcrypt/libgpg-error/libgpg-error-1.62.tar.bz2	d83366a8b18ed79fcd8225bf5711bf7091edde40728b6a490b8ad0a7c012efd7	libgpg-error-1.62.tar.bz2	-	1
+libgcrypt-1.12.5	1.12.5	https://gnupg.org/ftp/gcrypt/libgcrypt/libgcrypt-1.12.5.tar.bz2	e44f3071bd66b6b06b7982af42bef28001984f7ea240f9fa74b575202686cbdd	libgcrypt-1.12.5.tar.bz2	-	1
+libassuan-3.0.2	3.0.2	https://gnupg.org/ftp/gcrypt/libassuan/libassuan-3.0.2.tar.bz2	d2931cdad266e633510f9970e1a2f346055e351bb19f9b78912475b8074c36f6	libassuan-3.0.2.tar.bz2	-	1
+libksba-1.9.2	1.9.2	https://gnupg.org/ftp/gcrypt/libksba/libksba-1.9.2.tar.bz2	c7e7cf0fa8c556bcd80758bf2dc842bc023fd07461ea684789029db4252c1122	libksba-1.9.2.tar.bz2	-	1
+npth-1.8	1.8	https://gnupg.org/ftp/gcrypt/npth/npth-1.8.tar.bz2	8bd24b4f23a3065d6e5b26e98aba9ce783ea4fd781069c1b35d149694e90ca3e	npth-1.8.tar.bz2	-	1
+cacert-2026-12-03	2026-12-03	https://curl.se/ca/cacert-2026-12-03.pem	e356a5219f234da64b8589947e3a6f1ed9fc0906358c8d354d804bf3c0ff2f12	cacert-2026-12-03.pem	-	1
+linux-7.3.11	7.3.11	https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.11.tar.xz	8113b22d40f3b971283e134e5c666b3ad7f3874d9c1e9bbc0356ca3ff6cfc65e	linux-7.3.11.tar.xz	-	1
+cmake-3.31.12	3.31.12	https://github.com/Kitware/CMake/releases/download/v3.31.12/cmake-3.31.12.tar.gz	5f3fd5a54dfa65602bdbed64f981a72673cc19f2d304cc2955cf0dfa0cfd8272	cmake-3.31.12.tar.gz	-	1
+util-linux-2.42.2	2.42.2	https://www.kernel.org/pub/linux/utils/util-linux/v2.42/util-linux-2.42.2.tar.xz	03a05d3adf9602ef128f2da05b84b3205ce60c351e5737c0370f74000679ce8a	util-linux-2.42.2.tar.xz	-	1
+mrustc-0.12.0	0.12.0	https://github.com/thepowersgang/mrustc/archive/refs/tags/v0.12.0.tar.gz	c1ba35f5fc5c4ca2952d9f5526e900dcb6632ea7fd4d71fa58029b3bb563ae56	mrustc-0.12.0.tar.gz	-	1
+rustc-1.90.0	1.90.0	https://static.rust-lang.org/dist/rustc-1.90.0-src.tar.xz	6bfeaddd90ffda2f063492b092bfed925c4b8c701579baf4b1316e021470daac	rustc-1.90.0-src.tar.xz	-	1
+file-5.48	5.48	https://astron.com/pub/file/file-5.48.tar.gz	ed14656883b23a364b4057c05595d93252da9bc473d30106519519d0da141283	file-5.48.tar.gz	-	1
+zstd-1.5.7	1.5.7	https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz	eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3	zstd-1.5.7.tar.gz	-	1
+autoconf-2.73	2.73	https://ftp.gnu.org/gnu/autoconf/autoconf-2.73.tar.xz	9fd672b1c8425fac2fa67fa0477b990987268b90ff36d5f016dae57be0d6b52e	autoconf-2.73.tar.xz	-	1
+automake-1.18.1	1.18.1	https://ftp.gnu.org/gnu/automake/automake-1.18.1.tar.xz	168aa363278351b89af56684448f525a5bce5079d0b6842bd910fdd3f1646887	automake-1.18.1.tar.xz	-	1
+kmod-34.2	34.2	https://www.kernel.org/pub/linux/utils/kernel/kmod/kmod-34.2.tar.xz	5a5d5073070cc7e0c7a7a3c6ec2a0e1780850c8b47b3e3892226b93ffcb9cb54	kmod-34.2.tar.xz	-	1
+libnl-3.12.0	3.12.0	https://github.com/thom311/libnl/releases/download/libnl3_12_0/libnl-3.12.0.tar.gz	fc51ca7196f1a3f5fdf6ffd3864b50f4f9c02333be28be4eeca057e103c0dd18	libnl-3.12.0.tar.gz	-	1
+iw-6.17	6.17	https://cdn.kernel.org/pub/software/network/iw/iw-6.17.tar.xz	7d182e498289ab39b257da6780d562e415377107f50358ee5b55b8cfe40b1e33	iw-6.17.tar.xz	-	1
+wpa_supplicant-2.12.2	2.12.2	https://w1.fi/releases/wpa_supplicant-2.12.2.tar.gz	69355cba5418b1beefbb0ab1dee8516ad863b19abab942b22535b6cd113012c5	wpa_supplicant-2.12.2.tar.gz	-	1
+wireless-regdb-2026.09.03	2026.09.03	https://cdn.kernel.org/pub/software/network/wireless-regdb/wireless-regdb-2026.09.03.tar.xz	b22e0901227b820cd1c280abe681a15b773a5103a5e10dc442e94ebb34cbf58d	wireless-regdb-2026.09.03.tar.xz	-	1
+BLAKE3-1.8.9	1.8.9	https://github.com/BLAKE3-team/BLAKE3/archive/refs/tags/1.8.9.tar.gz	e5c4e4cc0cf38530aa34ed9db3579e0bcfb8a130029f724196a7e8ec9be69748	BLAKE3-1.8.9.tar.gz	-	1
