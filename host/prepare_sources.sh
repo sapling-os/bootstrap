@@ -43,6 +43,7 @@ apply stage0-uefi "$P"/{posix-runner,stage0-uefi-bootstrap,stage0-uefi-memory}.d
 	"$P"/stage0-uefi-quiet{,-kaem,-hex2}.diff
 apply tinycc "$P/tinycc.diff"
 apply pnut "$P"/pnut-{libc-alloc,no-short-circuit,float-libc}.diff
+apply make-3.82 "$P/make-3.82.diff"
 cp "$STAGE1/make-config.h" make-3.82/config.h
 
 "$LINUX/prepare" linux-2.4.26
