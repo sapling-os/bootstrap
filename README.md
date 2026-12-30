@@ -2,6 +2,11 @@
 
 Scripts and sources that bootstrap Sapling from a small hex0 seed.
 
+To run the boostrap:
+```bash
+./host/write_usb
+```
+
 ## License
 
 Copyright (C) 2026 The Sapling OS contributors
