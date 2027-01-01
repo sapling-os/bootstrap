@@ -6,8 +6,8 @@
 
 linux-2.4-uefi	4d05af2294f9db41deb8614cb232bf62974d1d41	https://github.com/sapling-os/linux-2.4-uefi/archive/4d05af2294f9db41deb8614cb232bf62974d1d41.tar.gz	6782dfabce3da8418d732b6b07675615fcbd229eabace15c53705169f3549bf9	linux-2.4-uefi-4d05af2294f9.tar.gz	linux-2.4-uefi	1
 budboot	e5aa279345231d23f9063df8158c15ff443417f4	https://github.com/sapling-os/budboot/archive/e5aa279345231d23f9063df8158c15ff443417f4.tar.gz	8d2273b64a6a1a700d9ceac3cd1badfacf9c26f1d30e8fde770c8d207b23dc4f	budboot-e5aa27934523.tar.gz	budboot	1
-graft	50e895856ba430ff06193b3b5a7f1262301afc88	https://github.com/sapling-os/graft/archive/50e895856ba430ff06193b3b5a7f1262301afc88.tar.gz	05585d1feb093b15e66b0d5d1da4cb4df750c53954f15496314fcaaa16780ebc	graft-50e895856ba4.tar.gz	graft	1
-graft-recipes	5d3e71a2738936711a836c8be3c258e6227be408	https://github.com/sapling-os/graft-recipes/archive/5d3e71a2738936711a836c8be3c258e6227be408.tar.gz	bf2cf9c9b48a869ea142a6c862605fb454b8986ef558afd15239d3a7f5d59933	graft-recipes-5d3e71a27389.tar.gz	graft-recipes	1
+graft	763cb581856341ca31513e2c00b5f32a387d280e	https://github.com/sapling-os/graft/archive/763cb581856341ca31513e2c00b5f32a387d280e.tar.gz	93a72dbc30396ae29052517a9e66b17c38dbac372bc83c6a271989ec1b5e7fa5	graft-763cb5818563.tar.gz	graft	1
+graft-recipes	1c90b6c66a995fb19bd16c36a1c2a831984d6f58	https://github.com/sapling-os/graft-recipes/archive/1c90b6c66a995fb19bd16c36a1c2a831984d6f58.tar.gz	1aa2681caa6e91f74dc253a0f430809267c208a04d99771999b433eb0a5991e3	graft-recipes-1c90b6c66a99.tar.gz	graft-recipes	1
 
 # stage0
 stage0-uefi	8a3c3b6b009fe53fea8b847e8dc667e390164e59	https://codeberg.org/stikonas/stage0-uefi/archive/8a3c3b6b009fe53fea8b847e8dc667e390164e59.tar.gz	4df70d8bffd0a826ba6088d585ffdfae6d70074a8a01b6c9730172d31259a9d2	stage0-uefi.tar.gz	stage0-uefi	1
