@@ -27,8 +27,10 @@ graft query </dev/null | grep sapling-smoke
 graft -gd $t remove sapling-smoke </dev/null
 [ ! -e /usr/local/bin/sapling-smoke ]
 # inspect checks for updates too, ok to fail offline
-for f in /var/cache/graft/*.graft; do
+find /var/cache/graft -name "*.graft" >$t/recipes
+[ -s $t/recipes ]
+while read -r f; do
     f=${f##*/}
     out=$(graft inspect ${f%.graft} 2>&1 </dev/null) ||
         echo "$out" | grep 'Could not resolve host' || { echo "$f: $out"; exit 1; }
-done
+done <$t/recipes

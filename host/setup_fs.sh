@@ -178,7 +178,7 @@ mcopy -s -o -i "$ESP_MT" patches/* ::/sources/patches/
 mcopy -s -o -i "$ESP_MT" stage1/* ::/stage1/
 mcopy -s -o -i "$ESP_MT" stage2/* ::/stage2/
 mcopy -s -o -i "$ESP_MT" "$GRAFT"/graft/{Cargo.toml,Cargo.lock,src,completions} ::/graft/
-mcopy -o -i "$ESP_MT" "$RECIPES"/*.graft ::/recipes/
+mcopy -s -o -i "$ESP_MT" "$RECIPES"/* ::/recipes/
 
 DISK_SIG_RAW="${DISK_SIG#0[xX]}"
 DISK_SIG_RAW="$(printf '%08x' "0x$DISK_SIG_RAW")"

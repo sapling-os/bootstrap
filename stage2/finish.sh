@@ -28,7 +28,7 @@ ln -sf busybox /usr/bin/pager
 ln -sfn usr /host
 
 mkdir -p /var/cache/graft/db
-cp /mnt/esp/recipes/*.graft /var/cache/graft/
+cp -r /mnt/esp/recipes/. /var/cache/graft/
 cat >/etc/graft.toml <<'E'
 [paths]
 root = "/"
